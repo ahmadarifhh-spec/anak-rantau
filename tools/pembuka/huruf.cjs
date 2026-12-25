@@ -1,0 +1,1 @@
+const o=require('opentype.js'),f=o.loadSync('bc900.ttf'),H={};for(const c of 'ANKRTU'){const g=f.charToGlyph(c);H[c]={w:g.advanceWidth/f.unitsPerEm,p:g.getPath(0,0,1).commands}}require('fs').writeFileSync('huruf.json',JSON.stringify({cap:f.tables.os2.sCapHeight/f.unitsPerEm,H}));console.log(f.tables.os2.sCapHeight/f.unitsPerEm)

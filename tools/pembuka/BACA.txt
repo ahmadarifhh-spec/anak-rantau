@@ -1,0 +1,1 @@
+Bahan gambar halaman depan (aset/buka_*). Butuh three 0.180, opentype.js, dan huruf Barlow Condensed 900 dari npm; urutan: huruf.cjs, render.cjs, olah.py. sprite.cjs memotret tokoh dari game.
