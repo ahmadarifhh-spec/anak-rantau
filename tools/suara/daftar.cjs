@@ -1,0 +1,29 @@
+const a=require('acorn'),w=require('acorn-walk'),fs=require('fs');const R='../../src/';
+const WANITA=/\b(Bu|Ibu|Mak|Mamak|Amak|Ebok|Omak|Oma|Nenek|Mbak|Uni|Kak Tiur|Mpok|Neng|Teh|Ratna|Mirna|Lan|Sri|Nita|Penjual gorengan|perempuan|wanita|istri)\b/i;
+const UMUM=new Set(['waktu.js','otak.js','cakap.js','perilaku.js','hujan.js','hidup.js','lalu.js','laga.js','adegan.js','tetangga.js']);
+const LEWAT=/tekstur|model|iklan|gen\.|bahan|pasca|worker|dunia|efek|fisika|orang|lapis|suara|jaring|nilai|buka|kamar|perabot|pesan|rasa|main|ruang|nasib|rambu|cahaya|udara|rute|jam\.|pembuka|kampung/;
+const DIAM=new Set(['pas','pesan','batin','besar','babak','ingat','ingatan','kabar','lapor','el','hitung','tunggu','kartu','masukPesan','adegan','gelap','push','querySelector','setAttribute','test','replace','P_','notif','petunjuk']);
+const kal=x=>x.split(/(?<=[.?!…])\s+(?=\S)/);const J={};const kunci=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const taruh=(v,t)=>{t=t.replace(/["“”]/g,'').replace(/^\W*\.\.\./,'').replace(/\s+/g,' ').trim();const k=kunci(t);if(k.length<2||t.length>230||/[<>{}=\u0001]/.test(t))return;(J[v]=J[v]||{})[k]=t};
+const bang=t=>/\bBang\b(?! Jali)/.test(t)?[t,t.replace(/\bBang\b(?! Jali)/g,'Kak')]:[t];
+const hasil=(f,t,g,main)=>{for(const k of kal(t))for(const z of bang(k)){if(main){taruh('pa',z);taruh('wa',z);continue}if(g==='ib'){taruh('ib',z);continue}if(g!=='w')taruh('pa',z);if(g!=='p')taruh('wa',z);if(UMUM.has(f)){taruh('pb',z);taruh('wb',z)}}};
+let n=0;for(const f of fs.readdirSync(R)){if(!f.endsWith('.js')||LEWAT.test(f))continue;const s=fs.readFileSync(R+f,'utf8'),t=a.parse(s,{ecmaVersion:'latest',sourceType:'module'});
+ const lihat=(x,anc)=>{x=x.trim();if(x.length<2)return;const q=[...x.matchAll(/"([^"]{2,240})"/g)].map(m=>m[1]);let nama='',kunciP='',call='',main=false;for(let i=anc.length-1;i>=0;i--){const n=anc[i];if(n.type==='Property'&&!kunciP)kunciP=n.key.name||n.key.value;if(n.type==='CallExpression'&&!call)call=n.callee.name||n.callee.property?.name||'?';if(n.type==='ObjectExpression'&&!nama){const k=n.properties.find(p=>p.key&&(p.key.name==='k'));if(k&&k.value.type==='Literal')nama=String(k.value.value)}}
+  if(kunciP==='p'&&q.length)main=true;const g=main?null:nama?(WANITA.test(nama)?'w':/\b(Pak|Bang|Mas|Koh|Mang|Kakek|Uda)\b/.test(nama)?'p':null):null;
+  if(q.length){for(const z of q)hasil(f,z,g,main);return}
+  if(/asal\.js|ucap\.js|pulang\.js|diri\.js|takdir\.js/.test(f))return; if(DIAM.has(call)||call==='tanya'||(/^(kasus|kerja|tugas|tempat)\.js/.test(f)&&/^(t|j|k|sub|judul|n|d|ket)$/.test(kunciP)&&call!=='kata'&&call!=='bicara'))return; if(!/[.?!…]$/.test(x)||!/[a-z]{2}/.test(x)||/[<>=;]|https?:|\w\(/.test(x))return; n++;hasil(f,x,null,false)};
+ w.fullAncestor(t,(n,_,anc)=>{if(n.type==='Literal'&&typeof n.value==='string')lihat(n.value,anc);else if(n.type==='TemplateLiteral')lihat(n.quasis.map((q,i)=>q.value.cooked+(i<n.expressions.length?'\u0001':'')).join(''),anc)})}
+// Ibu
+const MAK=['Ibu','Amak','Mamak','Ebok','Omak'],as=fs.readFileSync(R+'asal.js','utf8'),pu=fs.readFileSync(R+'pulang.js','utf8'),uc=fs.readFileSync(R+'ucap.js','utf8'),di=fs.readFileSync(R+'diri.js','utf8');const ib=[];
+for(const m of as.matchAll(/(sapa|terima|pesan):(\[[^\]]*\]|'(?:[^'\\]|\\.)*')/g)){const v=eval(m[2]);ib.push(...[].concat(v))}
+{const i=pu.indexOf('async video()'),z=pu.slice(i);for(const m of z.matchAll(/'((?:[^'\\]|\\.){4,200})'|`([^`]{4,240})`/g)){const x=(m[1]||m[2]).replace(/\$\{(M|this\.mak)\}/g,'{m}');if(/[.?!]$/.test(x)&&!/\$\{|[<>=]/.test(x))ib.push(x)}for(const m of z.matchAll(/'([^'$]{4,90}[.?!])'/g))ib.push(m[1])}
+{const i=uc.indexOf('KENANGAN={'),z=uc.slice(i,uc.indexOf('};',i));for(const m of z.matchAll(/'([^']+)'/g))ib.push(m[1])}
+{const i=di.indexOf('  telepon(){'),z=di.slice(i,i+1800);for(const m of z.matchAll(/'"([^"]+)"'/g))ib.push(m[1])}
+{const E=[];for(const f of['../lolos.json','../lolosm.json'])if(fs.existsSync(f))E.push(...JSON.parse(fs.readFileSync(f)).filter(x=>!x.startsWith('GALAT')));for(const x of E)ib.push(MAK.reduce((t,m)=>m==='Ibu'?t:t.replace(new RegExp('\\b'+m+'\\b','g'),'{m}'),x))}
+ib.push('{m} tahu kamu akan jawab begitu. Dari kecil juga begitu.','{m} melihatmu. Dari sini, setiap hari.','Monas? Betulan? {m} ambil selendang dulu!','Kalau capek, istirahat. Pulang itu bukan kalah.','Pintunya tidak pernah dikunci.','Kasurmu masih di tempatnya.','Besok salat Id. Bajumu sudah disetrika.','Besok kita ke gereja pagi-pagi. Bajumu sudah digosok.','Selamat Natal, anakku. Tuhan jaga kau di mana pun.','Sudah dimaafkan. Dari dulu. Sebelum kamu minta.','Suaramu kenapa, Nak?','Sudah makan?','Uangmu masih ada?','Ibu baru saja memikirkan kamu.');
+ib.push('Bagus. Jangan makan sendirian.','Yang namanya Rian itu, titip salam.','Jadi di sana kamu kenal banyak orang, ya.','Dadah, Nak!');
+for(const x of ib)for(const m of /\{m\}/.test(x)?MAK:['']){for(const k of kal(x.replace(/\{m\}/g,m)))taruh('ib',k)}
+if(fs.existsSync('../obrol.json')){const O=JSON.parse(fs.readFileSync('../obrol.json'));for(const g of['p','w'])for(const t in O[g])if(O[g][t]>1)for(const v of g==='p'?['pa','pb']:['wa','wb'])taruh(v,t)}
+// sahutan pendek untuk kalimat yang tidak punya rekaman
+const SAHUT=['Hmm.','Oh, gitu.','Iya, iya.','Nah, itu dia.','Wah, masa?','Haha, bisa aja.','Ya ampun.','Aduh.','Oke.','Gimana ya.','Ih, apaan sih!','Heh!','Makasih, ya.','Halo.','Eh, halo!','Yuk.'];for(const v of['pa','pb','wa','wb'])for(const s of SAHUT)taruh(v,s);
+let tot=0;for(const v in J){const c=Object.values(J[v]).join('').length;tot+=c;console.log(v,Object.keys(J[v]).length,Math.round(c/14.5)+'s')}console.log('detik',Math.round(tot/14.5));fs.writeFileSync('daftar.json',JSON.stringify(J));console.log(Object.values(J.ib).slice(0,90).join(' | ').slice(0,2600));const Z=Object.values(J.wa);console.log(Z.filter((_,i)=>i%45==0).join(' | '));console.log(Object.values(J.wa).filter((_,i)=>i%12==0).join(' | ').slice(0,900))
