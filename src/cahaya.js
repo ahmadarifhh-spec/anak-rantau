@@ -7,6 +7,7 @@ const {sin,cos,floor,hypot,min,max,abs}=Math, LB=144, NO=72;
 export const UC={ uCW:{value:new T.Matrix4}, uPt:{value:new T.Vector4(0,0,1/LB,0)}, uPo:{value:new T.Vector2}, uLMap:{value:null}, uOpn:{value:null}, uPantul:{value:new T.Color(0,0,0)}, uRim:{value:new T.Color(0,0,0)} };
 const KEPALA=`uniform mat4 uCW; uniform vec4 uPt; uniform vec2 uPo; uniform sampler2D uLMap,uOpn; uniform vec3 uPantul,uRim;`;
 const ISI=`#include <aomap_fragment>
+reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(2.2));
 if(uPt.w>.5){ vec3 pw=(uCW*vec4(-vViewPosition,1.)).xyz, nW=normalize((uCW*vec4(normal,0.)).xyz); vec2 sb=pw.xz+nW.xz*1.1, oq=(sb-uPo)*uPt.z+.5, lq=(sb-uPt.xy)*uPt.z+.5; vec2 e=abs(oq-.5); float op=mix(.8,texture2D(uOpn,oq).r,smoothstep(.5,.42,max(e.x,e.y))); op=mix(op,1.,smoothstep(3.,26.,pw.y));
  float lt=.5+.5*nW.y; reflectedLight.indirectDiffuse*=mix(.36,1.16,op)*mix(.72,1.1,lt); reflectedLight.indirectSpecular*=mix(.45,1.,op);
  vec3 al=material.diffuseColor*RECIPROCAL_PI; { float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.)*(1.-abs(nW.y)*.8); reflectedLight.indirectDiffuse+=uRim*fr*op*lt*(.10+material.diffuseColor*.55); } reflectedLight.indirectDiffuse+=al*uPantul*op*(1.05-.75*nW.y)*exp(-max(pw.y,0.)*.045);

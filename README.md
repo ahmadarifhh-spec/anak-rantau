@@ -32,6 +32,7 @@ Laptop: WASD jalan, 1/2/3 pilih jalan/jalan cepat/lari, Shift lari sesaat, Spasi
 - `src/asal.js`, `src/pulang.js`, `src/kampung.js`: daerah asal (Padang, Tegal, Madura, Medan), tahapan Jalan Pulang, kiriman uang, panggilan video, mudik, dan kampung 3D; `src/hujan.js`: berteduh, payung, jas hujan, ojek payung
 - `src/milik.js`: kepemilikan (kendaraan, properti, barang), kredit, sewa, pajak, servis, modifikasi, dan delapan tahap kekayaan; `src/pamer.js`: showroom motor, galeri mobil, kantor properti, pusat usaha, dan toko barang; `src/bisnis.js`: sebelas usaha dari warung sampai grup; `src/jalur.js`: enam jalur karier; `src/cobaan.js`: kejadian acak, akibatnya, tujuh hari pertama, dan jalan hidup lain; `src/awal.js`: pembukaan di Stasiun Pasar Senen
 - `src/kawan.js`, `harian.js`, `adu.js`, `gerak.js`, `online.js`: cerita Kabar Rumah, duel, studio gerak, dan sprint dua perangkat; `src/pulih.js`, `ringan.js`: pemulihan dan mode ringan
+- `tools/orang/lod.mjs`: membuat ulang model orang jarak menengah dan jauh dari model rinci (paket npm meshoptimizer, MIT)
 - `tools/build_map.py`: mengolah data peta mentah menjadi `data/`
 
 ## Sumber dan lisensi

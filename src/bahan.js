@@ -45,12 +45,12 @@ if(tgk&&jr<115.&&gKt<.5){
  float damp=(1.-smoothstep(.0,1.1,vY))*smoothstep(.19,.74,texture2D(uDr,du/3.4).b);
  float film=smoothstep(.35,1.,uBasah)*(.28+.55*damp);
  diffuseColor.rgb*=1.-.26*damp-.24*film;
- gNw+=tg*(texture2D(uDr,du*vec2(.78,.07)).r-.5)*.09*film;
+ gNw+=tg*(texture2D(uDr,du*vec2(.78,.07)).r-.5)*.03*film;
 }
 vec2 sel=floor(vU*uSel[int(vL+.5)]); float hs=mix(h21(sel+vK*97.13+.37),h21(vec2(floor(sel.x/3.+vK*3.),sel.y)+vK*97.13+.37),.7), nyala=step(vK<.002?2.:vBk>1.5?.1:mix(.52,.9,uTidur),hs); vec3 wl=mix(vec3(1.,.72,.38),vec3(.86,.93,1.),step(.86,h21(sel+vK*31.7+3.1)));
 if(gKt>.5){ gNw=(tg*(h21(sel+1.7)-.5)+bt*(h21(sel+5.3)-.5))*.055; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.45,.48),.5); }
 { vec3 ew=tx.rgb*wl; float le=dot(ew,vec3(.3,.6,.1)); gEm=mix(vec3(le)*wl,ew,.35)*gMask*nyala*uMalam*(.10+1.15*pow(h21(sel*1.3+vK*13.7+.9),1.7)); } if(abs(vL-${LAPIS.led.i}.)<.5){ gEm=tint*(.05+uMalam*2.6); gKt=0.; } gKr=0.;
-if(abs(vL-${LAPIS.kafe.i}.)<.5||abs(vL-${LAPIS.rukoBuka.i}.)<.5||abs(vL-${LAPIS.warung.i}.)<.5){
+if(abs(vL-${LAPIS.kafe.i}.)<.5||abs(vL-${LAPIS.rukoBuka.i}.)<.5||abs(vL-${LAPIS.warung.i}.)<.5||abs(vL-${LAPIS.tokoMakan.i}.)<.5||abs(vL-${LAPIS.tokoBengkel.i}.)<.5){
  vec2 tienda=fract(vU);
  float cover=smoothstep(.73,.91,tienda.y);
  diffuseColor.rgb*=mix(vec3(.98),vec3(.49,.54,.59),cover*(1.-step(.91,tienda.y)));
@@ -67,7 +67,7 @@ vec4 rg=uRg[int(vL+.5)]; if(rg.x>0.&&gKt>.5&&tgk&&jr<150.){ vec3 vw=normalize(vP
  float nearRoom=1.-smoothstep(23.,64.,jr);
  mm*=1.-nearRoom*clamp(shade*(.44+.36*slat)+.77*silhouette,0.,.92);
  sg*=1.-nearRoom*shade*(.18+.38*slat);
- float F=.06+.94*pow(1.-clamp(d.z,0.,1.),4.); gEm=mix(gEm,(mm+sg)*(1.-F*.8),dk); gKr=dk; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.98,1.)*(.07+.86*pow(1.-clamp(d.z,0.,1.),3.5)),dk); }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness-.21*smoothstep(.45,1.,uBasah),.095,gKt);').replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(gKt*.72,1.,gKr);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm; totalEmissiveRadiance+=diffuseColor.rgb*(1.-gKr)*vec3(1.,.8,.6)*uMalam*.045*smoothstep(14.,0.,vY);').replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*gNw);');
+ float F=.06+.94*pow(1.-clamp(d.z,0.,1.),4.); gEm=mix(gEm,(mm+sg)*(1.-F*.8),dk); gKr=dk; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.98,1.)*(.07+.86*pow(1.-clamp(d.z,0.,1.),3.5)),dk); }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness-.21*smoothstep(.45,1.,uBasah),.13,gKt);').replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(gKt*.72,1.,gKr);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm; totalEmissiveRadiance+=diffuseColor.rgb*(1.-gKr)*vec3(1.,.8,.6)*uMalam*.045*smoothstep(14.,0.,vY);').replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*gNw*(1.-.92*smoothstep(.08,.45,gKt)));');
   },'gedung');
   // tanah: digambar sebagai lapisan cat
   const buatTanah=(mark)=>std({roughness:.9,metalness:0,transparent:mark,depthWrite:false},s=>{
@@ -122,3 +122,6 @@ vT=aC3; vec3 ip=vec3(instanceMatrix[3][0],0.,instanceMatrix[3][2]); vHu=fract(si
 export class Bayang{ constructor(scene,n=190){ const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),d=g.createImageData(64,64); for(let y=0;y<64;y++)for(let x=0;x<64;x++){ const u=Math.abs(x-31.5)/32,v=Math.abs(y-31.5)/32,r=Math.min(1,Math.pow(u**4+v**4,.25)),k=1-Math.min(1,Math.max(0,(r-.45)/.55)),q=255*(1-.72*k*k*(3-2*k)),o=(y*64+x)*4; d.data[o]=d.data[o+1]=d.data[o+2]=q;d.data[o+3]=255 } g.putImageData(d,0,0);
     this.m=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,blending:T.CustomBlending,blendSrc:T.ZeroFactor,blendDst:T.SrcColorFactor,depthWrite:false,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),n); this.m.frustumCulled=false;this.m.renderOrder=4;this.n=n;scene.add(this.m);this.e=new T.Euler;this.q=new T.Quaternion;this.M=new T.Matrix4;this.v=new T.Vector3;this.s=new T.Vector3 }
   gambar(kend,orang,O,cam){ let i=0; const t=(x,y,z,h,w,l)=>{ if(i>=this.n||Math.abs(x-cam.x)>110||Math.abs(z-cam.z)>110)return; this.q.setFromEuler(this.e.set(0,h,0));this.M.compose(this.v.set(x-O.x,y+.035,z-O.z),this.q,this.s.set(w,1,l));this.m.setMatrixAt(i++,this.M) }; for(const a of kend)t(a.x,a.y,a.z,a.h,a.K.W*(a.K.moto?1.1:1.42),a.K.L*1.14); for(const h of orang)if(!h.sembunyi&&h.pose!=='motor')t(h.x,h.y,h.z,0,.8,.8); this.m.count=i;this.m.position.set(O.x,0,O.z);this.m.instanceMatrix.needsUpdate=true } }
+// Tembok yang hampir sejajar arah matahari: bayangannya pecah jadi garis-garis, jadi cahayanya dipudarkan lebih dulu
+{ const k='lights_fragment_begin',a='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',s=T.ShaderChunk[k],i=s.indexOf('getDirectionalLightInfo( directionalLight, directLight );'),j=s.indexOf(a,i);
+  if(i>0&&j>0)T.ShaderChunk[k]=s.slice(0,j)+'{ float tegak=1.-abs(dot(nonPerturbedNormal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))); directLight.color*=smoothstep(0.,mix(.03,.24,tegak),abs(dot(nonPerturbedNormal,directLight.direction))); }\n\t\t'+s.slice(j) }

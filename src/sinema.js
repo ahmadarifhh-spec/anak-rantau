@@ -16,11 +16,11 @@ export function teksturJalan(g,i){
  if(bidang)ubin(g,jalan,...bidang)
 }
 export function teksturToko(g,m,k){
- const tokoId={rukoBuka:0,kafe:1,warung:2,rukoTutup:3}[k];
+ const tokoId={rukoBuka:0,kafe:1,warung:2,rukoTutup:3,tokoMakan:4,tokoBengkel:5}[k];
  if(k==='plester'||k==='beton'||k==='dak')ubin(g,jalan,3,k==='plester'?.63:.36);
  if(k==='paving')ubin(g,jalan,1,.52);
  if(!toko||tokoId===undefined)return;
- ubin(g,tokoId===3?toko:kios||toko,tokoId,1);
+ if(tokoId>3&&!kios)return;ubin(g,tokoId===3?toko:kios||toko,tokoId>3?tokoId-2:tokoId,1);
  if(tokoId===3)return;
  // Emisi mengikuti kaca dan lampu, bukan seluruh dinding.
  const pixels=g.getImageData(0,0,512,512).data,mask=m.createImageData(512,512);

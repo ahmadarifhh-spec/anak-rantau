@@ -238,3 +238,5 @@ i.maju{display:block;height:7px;border-radius:4px;background:#0f2632;margin-top:
 
 body.setir:not(.hp) #kawanB{display:none}
 #hpL .baris:disabled{opacity:1;background:#1a2a35;color:#d3dde2}#hpL .baris.aktif:disabled{color:#fff;background:#24414f}
+
+.main.hp #kawanB{top:calc(180px + env(safe-area-inset-top));right:14px;padding:7px 11px;font-size:12px}.main:not(.hp) #kawanB{top:auto;bottom:calc(152px + env(safe-area-inset-bottom));right:22px}@media(max-height:480px){.main.hp #kawanB{right:155px;top:8px}}
