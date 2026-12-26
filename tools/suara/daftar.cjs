@@ -1,4 +1,4 @@
-const a=require('acorn'),w=require('acorn-walk'),fs=require('fs');const R='../../src/';
+const a=require('acorn'),w=require('acorn-walk'),fs=require('fs');const R='/home/user/anak-rantau/src/';
 const WANITA=/\b(Bu|Ibu|Mak|Mamak|Amak|Ebok|Omak|Oma|Nenek|Mbak|Uni|Kak Tiur|Mpok|Neng|Teh|Ratna|Mirna|Lan|Sri|Nita|Penjual gorengan|perempuan|wanita|istri)\b/i;
 const UMUM=new Set(['waktu.js','otak.js','cakap.js','perilaku.js','hujan.js','hidup.js','lalu.js','laga.js','adegan.js','tetangga.js']);
 const LEWAT=/tekstur|model|iklan|gen\.|bahan|pasca|worker|dunia|efek|fisika|orang|lapis|suara|jaring|nilai|buka|kamar|perabot|pesan|rasa|main|ruang|nasib|rambu|cahaya|udara|rute|jam\.|pembuka|kampung/;
@@ -21,7 +21,7 @@ for(const m of as.matchAll(/(sapa|terima|pesan):(\[[^\]]*\]|'(?:[^'\\]|\\.)*')/g
 {const i=di.indexOf('  telepon(){'),z=di.slice(i,i+1800);for(const m of z.matchAll(/'"([^"]+)"'/g))ib.push(m[1])}
 {const E=[];for(const f of['../lolos.json','../lolosm.json'])if(fs.existsSync(f))E.push(...JSON.parse(fs.readFileSync(f)).filter(x=>!x.startsWith('GALAT')));for(const x of E)ib.push(MAK.reduce((t,m)=>m==='Ibu'?t:t.replace(new RegExp('\\b'+m+'\\b','g'),'{m}'),x))}
 ib.push('{m} tahu kamu akan jawab begitu. Dari kecil juga begitu.','{m} melihatmu. Dari sini, setiap hari.','Monas? Betulan? {m} ambil selendang dulu!','Kalau capek, istirahat. Pulang itu bukan kalah.','Pintunya tidak pernah dikunci.','Kasurmu masih di tempatnya.','Besok salat Id. Bajumu sudah disetrika.','Besok kita ke gereja pagi-pagi. Bajumu sudah digosok.','Selamat Natal, anakku. Tuhan jaga kau di mana pun.','Sudah dimaafkan. Dari dulu. Sebelum kamu minta.','Suaramu kenapa, Nak?','Sudah makan?','Uangmu masih ada?','Ibu baru saja memikirkan kamu.');
-ib.push('Bagus. Jangan makan sendirian.','Yang namanya Rian itu, titip salam.','Jadi di sana kamu kenal banyak orang, ya.','Dadah, Nak!');
+ib.push('Nak, sudah sampai Jakarta?','Jangan lupa makan, ya.','Nggak usah mikirin {m} dulu.','{m} tidak apa-apa.','Cuma disuruh dirawat dua malam.','Tidak apa-apa, Nak.','Kamu makan dulu.');ib.push('Bagus. Jangan makan sendirian.','Yang namanya Rian itu, titip salam.','Jadi di sana kamu kenal banyak orang, ya.','Dadah, Nak!');
 for(const x of ib)for(const m of /\{m\}/.test(x)?MAK:['']){for(const k of kal(x.replace(/\{m\}/g,m)))taruh('ib',k)}
 if(fs.existsSync('../obrol.json')){const O=JSON.parse(fs.readFileSync('../obrol.json'));for(const g of['p','w'])for(const t in O[g])if(O[g][t]>1)for(const v of g==='p'?['pa','pb']:['wa','wb'])taruh(v,t)}
 // sahutan pendek untuk kalimat yang tidak punya rekaman

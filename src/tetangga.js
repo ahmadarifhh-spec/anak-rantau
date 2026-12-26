@@ -8,6 +8,8 @@ import { OP, irama } from './orang.js';
 import { cariPintu } from './kamar.js';
 import { kenali } from './jam.js';
 import { akhirPekan } from './waktu.js';
+import { RUMAH as RMH } from './milik.js';
+const SEWA=RMH[0].sewa;
 const {hypot,sin,cos,atan2,PI,max,min,abs,floor,random,round}=Math, pk=a=>a[random()*a.length|0], rp=n=>'Rp'+round(n).toLocaleString('id-ID'), sudut=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a}, jepit=(a,b,v)=>max(a,min(b,v));
 
 // [jam mulai, tempat, pose, sedang apa, 1 = di dalam bangunan]
@@ -136,7 +138,7 @@ export class Tetangga{ constructor(c,DR){ this.c=c;this.DR=DR;const S=this.S=DR.
     if(i==='sri'){ A.push(['Pesan makan',nanti(()=>c.menu('pecel',h))]); if(P.uang<15000)A.push(['Boleh cuci piring untuk makan?',nanti(()=>this.jaga(i))]) }
     if(i==='ijah'&&s.tp==='uduk'&&!s.dl)A.push(['Beli nasi uduk',nanti(()=>c.menu('uduk',h))],...(P.uang<14000&&r.p>=30?[['Mak, utang satu bungkus dulu, ya',()=>{this.utang(i,14000,2);P.energi=min(100,P.energi+42);SU.makan();this.ucap('Ambil. Makan dulu, urusan duit belakangan. Tapi jangan lupa, ya.')}]]:[]));
     if(i==='man'&&s.tp==='gerobak'&&!s.dl)A.push(['Pesan nasi goreng',nanti(()=>c.menu('nasgor',h))]);
-    if(i==='tuti'&&S.kos){ if(S.sewa<=S.hari+1&&!(S.nasib?.rumah>0))A.push(['Bayar sewa kos '+rp(60000),()=>{if(P.uang<60000){this.ucap('Belum ada, ya? Ibu tunggu sampai besok. Jangan menghindar saja.');return}c.duit(-60000);S.sewa=max(S.sewa,S.hari)+3;this.ingat(i,'bayar sewa langsung ke tangan Ibu',4);this.ucap('Nah, begini kan enak. Ibu tulis lunas.')}]); A.push(['Bu, ada yang bisa dibantu?',()=>{if(r.bt===S.hari){this.ucap('Istirahat dulu sana, Nak.');return}r.bt=S.hari;this.ingat(i,'membantu Ibu membersihkan got depan kos',5);R.beri({bersih:-10,sabar:4});this.ucap('Gotnya mampet, tolong diangkat daunnya. Nanti Ibu kasih sayur.');P.energi=min(100,P.energi+18)}]) }
+    if(i==='tuti'&&S.kos){ if(S.sewa<=S.hari+1&&!(S.nasib?.rumah>0))A.push(['Bayar sewa kos '+rp(SEWA),()=>{if(P.uang<SEWA){this.ucap('Belum ada, ya? Ibu tunggu sampai besok. Jangan menghindar saja.');return}c.duit(-SEWA);S.sewa=max(S.sewa,S.hari)+7;this.ingat(i,'bayar sewa langsung ke tangan Ibu',4);this.ucap('Nah, begini kan enak. Ibu tulis lunas.')}]); A.push(['Bu, ada yang bisa dibantu?',()=>{if(r.bt===S.hari){this.ucap('Istirahat dulu sana, Nak.');return}r.bt=S.hari;this.ingat(i,'membantu Ibu membersihkan got depan kos',5);R.beri({bersih:-10,sabar:4});this.ucap('Gotnya mampet, tolong diangkat daunnya. Nanti Ibu kasih sayur.');P.energi=min(100,P.energi+18)}]) }
     if(i==='hasan'){ A.push(['Main catur satu babak',nanti(()=>this.catur(h))]); if(!S.nasib?.domisili)A.push(['Urus surat domisili',()=>{if(S.nasib)S.nasib.domisili=1;this.ingat(i,'datang mengurus surat domisili dengan sopan',3);this.ucap('Sudah Bapak tanda tangani. Kalau mau pinjam ke koperasi atau melamar kerja, bawa ini.')}]) }
     if(i==='joko')A.push(['Antar aku, Mas',nanti(()=>{DR.kon='jalan';c.panel('hp')})],...(k.jn<3&&k.jn>=0||!k.jn?[['Mbak Nita titip salam, lho',()=>{this.bantuJN();this.ingat(i,'menjodohkan saya dengan Nita',5);this.ucap('Hah? Serius? ... Bilang salam balik. Eh, jangan! Eh, iya, bilang.')}]]:[]));
     if(i==='nita')A.push(['Rambutku diapakan, ya?',()=>{this.ucap('Mampir ke salon, jam sepuluh sampai jam delapan malam. Buat tetangga, aku kasih harga gang.')}],...((k.jn||0)<3?[['Mas Joko sering cerita soal kamu',()=>{this.bantuJN();this.ingat(i,'cerita kalau Joko menyukai saya',4);this.ucap('Apaan, sih. ... Dia cerita apa saja?')}]]:[]));

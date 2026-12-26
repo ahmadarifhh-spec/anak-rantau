@@ -1,0 +1,41 @@
+// Awal: 04.35 di Stasiun Pasar Senen. Ibu, Bima, sepeda bekas, dan tujuh hari yang harus dilewati.
+import { Kasus } from './kasus.js';
+import { LM } from './nasib.js';
+import { OP } from './orang.js';
+import * as SU from './suara.js';
+import { rp } from './milik.js';
+import * as T from '../vendor/three.module.min.js';
+import { M } from './bahan.js';
+import { MB, S as Z, DETIL } from './model.js';
+import { papanKanvas, teksPas } from './rambu.js';
+const {sin,cos,random,hypot,PI}=Math;
+export const SENEN=LM.wn(106.8447,-6.1752), MELAWAI=[-2330,5605];
+const LETAK=[[2354.5,-2115.2,4.57],[2330.4,-2108.4,2.38]];
+export const BIMA={t:'jaket',w:[0xa87450,0x3a5a46,0x2a2c34,0x1c1c1e],o:0,s:1.03};
+// peron dan kereta yang baru berhenti. Sumbu z searah rel; pemain berdiri di sisi +x.
+function peron(){ const b=new MB,G=new T.Group,L=34,kr=-3.1; b.box(1.2,.03,0,5.2,.06,L,0xb9b2a4,Z.mat);b.box(-1.28,.065,0,.34,.02,L,0xe8b21c,Z.mat);for(let i=0;i<L/.6;i++)b.box(1.2,.064,-L/2+.3+i*.6,5.1,.006,.02,0x8f897c,Z.mat);
+  // gerbong
+  for(const u of[-1,0,1]){ const z=u*11.4;b.box(kr,1.95,z,2.7,2.5,10.9,0xb4b9bf,Z.cat);b.box(kr,1.0,z,2.74,.62,10.92,0x1f4f9a,Z.cat);b.box(kr,1.36,z,2.75,.1,10.93,0xe8721c,Z.cat);b.cyl(kr,3.15,z,1.38,1.38,10.8,22,0xc9ced4,Z.krom,'z');b.box(kr,.5,z,2.2,.5,9.6,0x23262a,Z.mat);for(let i=0;i<7;i++)b.box(kr+1.375,2.32,z-3.75+i*1.25,.03,.74,.94,0xd9a860,Z.redup);for(const s of[-1,1]){b.box(kr+1.39,1.78,z+s*4.85,.05,2.0,.92,0xc6ccd2,Z.krom);b.box(kr+1.42,2.3,z+s*4.85,.03,.72,.5,0xd9a860,Z.redup);for(const w of[-1,1])b.cyl(kr+w*.9,.36,z+s*3.4,.36,.36,.14,16,0x3a3e44,Z.krom,'x')} } b.box(kr+1.4,1.72,4.85,.06,2.05,.94,0xe8c080,Z.redup);
+  // atap peron, tiang, bangku, lampu
+  for(let i=0;i<4;i++){const z=-L/2+4+i*8.6;b.cyl(3.4,1.85,z,.09,.12,3.7,12,0x2f6a4a,Z.cat);b.pipa([[3.4,3.1,z],[2.4,3.7,z]],.05,0x2f6a4a,Z.cat,6);b.box(1.6,3.66,z,1.3,.05,.16,0xffe8c0,Z.redup)} b.box(1.6,3.8,0,5,.09,L,0x6a787f,Z.mat);b.box(-.86,3.72,0,.08,.26,L,0x2f6a4a,Z.cat);for(const z of[-7,6.5]){b.box(3.1,.45,z,.5,.05,2.2,0x8a5a30,Z.kayu);b.box(3.36,.78,z,.05,.5,2.2,0x8a5a30,Z.kayu);for(const s of[-1,1])b.box(3.1,.22,z+s*.9,.42,.44,.05,0x3a3e42,Z.krom)}
+  const g=b.geo(38);g.setAttribute('aCat',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));const m=new T.Mesh(g,M.benda);m.castShadow=m.receiveShadow=true;G.add(m);
+  const P1=papanKanvas(3.4,.72,1024,(g,W,H)=>{g.fillStyle='#14365e';g.fillRect(0,0,W,H);g.fillStyle='#fff';teksPas(g,'PASAR SENEN',W/2,H*.42,W*.9,H*.52|0,'900');teksPas(g,'Jalur 3  •  +4,7 m',W/2,H*.8,W*.8,H*.2|0,'600')},{nyala:.7});P1.position.set(1.4,3.2,-4.4);G.add(P1);const P2=papanKanvas(1.7,.6,512,(g,W,H)=>{g.fillStyle='#0c0f12';g.fillRect(0,0,W,H);g.fillStyle='#ffb43a';teksPas(g,'04.35',W/2,H*.38,W*.8,H*.5|0,'900');teksPas(g,'KERETA TELAH TIBA',W/2,H*.8,W*.88,H*.2|0,'700')},{nyala:1});P2.position.set(1.4,3.25,2.6);G.add(P2);for(const p of[P1,P2]){const q=p.clone();q.userData={};q.rotation.y=PI;q.position.z-=.02;G.add(q)}const l=new T.PointLight(0xffd9a0,2.2,14,1.7);l.position.set(1.2,3.3,-1);G.add(l);return G }
+Object.assign(Kasus.prototype,{
+  // babak pertama: kereta baru berhenti
+  *tiba1(f){ const {c,DR}=this,{P,D}=c,a=this.a,S=DR.S;a.n='PASAR SENEN, 04.35';D.jam=4.583;D.jamE=-9;DR.R.j0=null;S.hari=1;this.stasiun_();yield*this.tunggu(2.2);DR.batin('Keretanya baru saja berhenti. Kakiku masih merasa bergoyang.');yield*this.tunggu(4.5);
+    c.getar?.([60,80,60]);SU.dering();P.pose='hp';yield*this.tunggu(1.4);const x=yield*this.tanya(DR.PG_.mak+' • 04.35 WIB',`"Nak, sudah sampai Jakarta? Jangan lupa makan, ya. Nggak usah mikirin ${DR.PG_.mak} dulu."`,['HP murah itu bergetar di saku. Retak di layarnya persis di atas nama '+DR.PG_.mak+'.',`Di ranselmu tiga setel pakaian. Di dompet, ${rp(c.P.uang)}.`],['"Sudah sampai. Aku baik-baik saja."','Pandangi layarnya sebentar, baru balas']);
+    (S.chat.ibu||(S.chat.ibu=[])).push({s:'1 · 04.35',t:`Nak, sudah sampai Jakarta? Jangan lupa makan, ya. Nggak usah mikirin ${DR.PG_.mak} dulu.`,j:x?'Sudah sampai. Tadi keretanya dingin, tapi Jakarta hangat.':'Sudah sampai. Aku baik-baik saja.'});P.pose='jalan';DR.R.beri({hati:x?8:5});yield*this.tunggu(1);DR.batin(x?'Aku mengetik, menghapus, lalu mengetik lagi.':'Aku belum tahu apakah itu benar.');yield*this.tunggu(3);
+    const o=this.dekatSini(9,18),h=yield*this.tokoh({g:BIMA},o,'lambai');h.nm='Bima';const r=DR.ML.punya(r=>r.k==='sepeda')||DR.ML.tambah('sepeda');let sx=h.x+1.1,sz=h.z+.5;for(const [u,v] of[[1.1,.5],[-1.1,.5],[.5,-1.1],[-.5,1.2]])if(!D.dinding(h.x+u,h.z+v,.7)){sx=h.x+u;sz=h.z+v;break}const V=DR.ML.objek(r,sx,sz,random()*6);Object.assign(r,{x:sx,z:sz,r:V.h});c.G.tinggal=[...(c.G.tinggal||[]).filter(k=>k.mid!==r.id),V];
+    c.bicara(h,'Woi, {n}! Sini, sini!'.replace('{n}',DR.nama));yield*this.bicara(h,'Sapa Bima',c.HP?'Geser lingkaran kiri untuk jalan. Temui Bima, satu-satunya temanmu di kota ini':'Jalan dengan WASD. Temui Bima, satu-satunya temanmu di kota ini');
+    const y=yield*this.tanya('Bima','"Nih, pakai sepeda gue dulu. Kalau udah ada duit, baru beli motor. Jakarta mahal, Bro."','Sepeda tua. Catnya mengelupas, belnya masih nyaring. Dia menepuk sadelnya dua kali, seperti menepuk bahu orang.',['"Makasih, Bim. Nanti aku ganti."','"Kamu sendiri naik apa?"']);DR.R.beri({teman:20,hati:12});yield*this.kata(h,y?'Gue? Nebeng truk sayur. Ayo, supirnya kenalan gue.':'Ganti pakai traktir aja, kalau udah gajian.',3.4);yield*this.kata(h,'Truknya parkir di ujung jalan. Gue duluan!',2.6);
+    a.s='Dekati sepeda, lalu ketuk Naik';a.sasar=V;while(!(P.kend?.K.kayuh))yield;c.pesan(c.HP?'Tahan Gas untuk mengayuh. Setir dengan jempol kiri':'W mengayuh, S mengerem, A dan D berbelok',5);const q=c.G.acak?.(150,300),t=q?{x:q[0],z:q[1]}:this.dekatSini(60,120);yield*this.pergi(t,12,'Kayuh ke truk sayur di ujung jalan');P.kend&&(P.kend.v=0);c.jepret?.(g=>DR.foto('Pasar Senen, pagi pertama',g)) }
+  ,
+  // babak kedua: kamar pertama
+  *tiba2(f){ const {c,DR}=this,{P,D}=c,a=this.a,S=DR.S;a.s='';a.sasar=null;yield*this.janji(this.keKos());a.n='HARI PERTAMA';
+    yield*this.tanya('Bertahan hidup selama 7 hari','Ini semua yang kamu punya.',[`Kos sederhana, lunas sampai hari ketujuh. ${rp(c.P.uang)}. Sepeda pinjaman. HP retak. Tiga setel pakaian. Satu teman.`,'Belum ada pekerjaan. Belum ada yang mengenal namamu.'],['Mulai']);
+    S.awal={h0:S.hari,u:c.P.uang+(S.bank||0)};c.besar('BERTAHAN HIDUP','Tujuh hari pertama di Jakarta','misi');SU.piano?.([262,330,392,330,294,262],.6,.05);yield*this.tunggu(5);S.awal.pandu=1 },
+  // letaknya sudah diukur: lega untuk tiga gerbong dan terbuka ke jalan raya
+  stasiun_(){ const {c}=this,{P,D}=c;this.bersihStasiun();const o=LETAK.map(([x,z,h])=>({x,z,h})).find(q=>D.siap(q.x,q.z)&&!D.dinding(q.x,q.z,1));if(!o)return;const G=this.st_=peron();G.position.set(o.x,D.tinggi(o.x,o.z,0),o.z);G.rotation.y=o.h;c.scene.add(G);const q=(u,v)=>[o.x+cos(o.h)*u+sin(o.h)*v,o.z-sin(o.h)*u+cos(o.h)*v];[P.x,P.z]=q(.6,1.2);P.r=P.h=o.h+PI*.9;c.C.yaw=o.h+PI*1.12;c.C.pit=.1;c.C.s=undefined },
+  bersihStasiun(){ const G=this.st_;if(!G)return;this.st_=null;this.c.scene.remove(G);G.traverse(m=>{if(m.isMesh){m.geometry.dispose();if(m.userData.t){m.userData.t.dispose();m.material.dispose()}}}) },
+  async keKos(){ const {c,DR}=this,S=DR.S,P=c.P,r=DR.ML.punya(r=>r.k==='sepeda');DR.sibuk=1;P.kunci=1;try{await DR.kartu(['Sepeda diikat di atas tumpukan kol. Kamu dan Bima duduk di bak, kaki menjuntai.','Monas lewat di kanan, masih gelap. "Itu Monas," kata Bima, seolah kamu tidak tahu.','Langit di atas Sudirman berubah jingga waktu kalian sampai di Melawai.'],'Menuju Blok M');S.tiba=0;S.kos=null;this.bersihStasiun();await c.pindah(...MELAWAI,null,3,1);for(let i=0;i<16&&!S.kos;i++){DR.pasangKos();if(!S.kos)await DR.tunggu(280)}const k=S.kos;if(k){await c.pindah(k.x+sin(k.r)*1.5,k.z+cos(k.r)*1.5,null,k.r,1);if(r){r.x=k.x+sin(k.r)*1.6+cos(k.r)*1.9;r.z=k.z+cos(k.r)*1.6-sin(k.r)*1.9;r.r=k.r+1.4;c.G.tinggal=(c.G.tinggal||[]).filter(q=>q.mid!==r.id)}}DR.pasangKos();c.D.jam=5.75;c.D.jamE=-9;DR.R.j0=null;c.lupaWaktu();await DR.kartu(['"Lunas sampai minggu depan," kata Bu Tuti, menyerahkan kunci dengan gantungan plastik.','"Setelah itu, dua ratus ribu tiap pekan. Ibu juga punya tagihan, Nak."']);await DR.tutupKartu()}finally{DR.sibuk=0;P.kunci=0;c.simpan.tulis()} }
+});

@@ -20,7 +20,7 @@ export class Ucap{
   async mulai(){ if(this.I||this.mu)return this.mu;return this.mu=fetch(AKAR+'indeks.json').then(r=>r.ok?r.json():null).then(j=>{this.I=j}).catch(()=>{}) }
   // watak suara dari penampilan tokoh; nilainya tetap untuk orang yang sama
   watak(h){ const {c,DR}=this,S=DR.S; if(h===c.P){const w=S.sapa==='Mbak'||S.sapa!=='Bang'&&['cewek','hijab','ibu'].includes(S.g.t),u=DR.NS?.umur||24;return{w,n:.3,aku:1,tua:u>=50}} if(h.wt)return h.wt; const g=h.g||{},o=g.o||0,w=['cewek','hijab','ibu'].includes(g.t);return h.wt={w,ibu:!!h.ibu,anak:!!(o&OP.anak)||g.sk===0,tua:!!(o&OP.uban)||g.t==='kakek'||!!h.ibu,n:((g.w?.[1]||7)*31+(g.w?.[0]||3)*17+round((g.s||1)*1000))%97/97} }
-  dariNama(k){ const ibu=k===this.DR.PG_.mak;return{w:ibu||WANITA.test(k),ibu,tua:TUA.test(k)||ibu,n:[...String(k)].reduce((a,q)=>a+q.charCodeAt(0),0)%97/97} }
+  dariNama(k){ const mk=this.DR.PG_.mak,ibu=k===mk||k.startsWith(mk+' •')||k==='Telepon dari rumah';return{w:ibu||WANITA.test(k),ibu,tua:TUA.test(k)||ibu,n:[...String(k)].reduce((a,q)=>a+q.charCodeAt(0),0)%97/97} }
   // dua pria, dua wanita, dan Ibu; laju putar membuat tiap orang sedikit berbeda
   suara(k){ if(k.ibu)return['ib'];const a=k.w||k.anak?['wa','wb']:['pa','pb'];return k.tua||k.n>.52?[a[1],a[0]]:a }
   laju(k,emo){const dasar=k.ibu?1:k.anak?1.045:k.tua?.987:1+((k.n??.5)-.5)*.028;return dasar*(emo==='marah'?1.015:emo==='sedih'||emo==='capek'?.985:1) }
