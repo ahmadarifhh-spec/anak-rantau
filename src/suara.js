@@ -1,4 +1,4 @@
-// Semua suara disintesis langsung.
+// Lapisan suara sintetis dan sampel lokasi.
 let A=null,out,mulut,mesin,mg,mf,kota,kg; export let nyala=true; const N=()=>{const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}; let nb;
 // Bunyi mesin dibangun dari ledakan pembakaran satu per satu yang beresonansi di knalpot, lalu diputar berulang.
 function bufMesin(j){ const sr=A.sampleRate,[fd,np,jt,ja,RS,dn,tn]={motor:[24,26,.02,.16,[[118,.010,1],[236,.007,.75],[610,.0032,.42],[1480,.0013,.2]],.34,.0034],mobil:[58,44,.007,.05,[[74,.016,1],[148,.010,.6],[330,.005,.26],[820,.002,.08]],.10,.004],besar:[30,30,.012,.08,[[52,.026,1],[104,.016,.7],[240,.008,.4],[700,.002,.14]],.22,.006]}[j]; const n=Math.round(np*sr/fd),b=A.createBuffer(1,n,sr),d=b.getChannelData(0),pj=Math.round(sr*.07); for(let i=0;i<np;i++){ const t0=Math.round((i+(Math.random()-.5)*jt)*sr/fd),am=1+(Math.random()-.5)*2*ja,fz=RS.map(()=>Math.random()*.4); for(let k=0;k<pj;k++){ const t=k/sr;let v=0;for(let q=0;q<RS.length;q++){const [f,tau,g]=RS[q];v+=g*Math.exp(-t/tau)*Math.sin(6.2832*f*t+fz[q])} v+=dn*Math.exp(-t/tn)*(Math.random()*2-1); d[((t0+k)%n+n)%n]+=v*am*Math.min(1,k/14) } } let m=0,lp=0,l2=0;const hp=1-Math.exp(-6.2832*260/sr);for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));
@@ -8,7 +8,7 @@ let MB_=null,gema,gemaG,lintas=[]; const jenisM=j=>j==='bus'||j==='truk'?'besar'
 // dengung kerumunan: beberapa suara bertumpuk, vokalnya berubah pelan
 function bufRamai(){ const sr=A.sampleRate,n=sr*7,b=A.createBuffer(2,n,sr); for(let c=0;c<2;c++){ const d=b.getChannelData(c); for(let o=0;o<9;o++){ const f0=92+Math.random()*150;let ph=0,t=Math.random()*n|0;const F=[[700,1200],[400,2000],[300,870],[500,1500],[650,1700]]; for(let s=0;s<24;s++){ const [f1,f2]=F[Math.random()*5|0],L=sr*(.09+Math.random()*.16)|0,am=.3+Math.random()*.7;let a1=0,a2=0,b1=0,b2=0;const w=(f,q)=>{const r=Math.exp(-3.1416*q/sr);return[2*r*Math.cos(6.2832*f/sr),-r*r]},[p1,p2]=w(f1,90),[q1,q2]=w(f2,140);for(let i=0;i<L;i++){ph+=f0*(1+.12*Math.sin(s+i/L*2))/sr;const x=(ph%1<.12?1:0)-.12+(Math.random()-.5)*.06;const y=x+p1*a1+p2*a2;a2=a1;a1=y;const z=x+q1*b1+q2*b2;b2=b1;b1=z;d[(t+i)%n]+=(y*.02+z*.012)*am*Math.sin(3.1416*i/L)} t+=L+(Math.random()<.25?sr*(.2+Math.random()*.7)|0:sr*.02|0) } } let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=m } return b }
 let rm,rmG,ms=null; const putar=(buf,ke)=>{const s=A.createBufferSource();s.buffer=buf;s.loop=true;s.connect(ke);s.start(0,Math.random()*buf.duration);return s};
-export function mulai(){ if(A){A.resume();return} const C=window.AudioContext||window.webkitAudioContext; if(!C)return; siapkan(new C) }
+export function mulai(){ if(A){A.resume();return} const C=window.AudioContext||window.webkitAudioContext; if(!C)return; try{siapkan(new C);suaraLokasi(A);document.addEventListener('visibilitychange',()=>{if(document.hidden)A.suspend().catch(()=>{});else A.resume().catch(()=>{})})}catch{A=null} }
 function siapkan(ctx){ A=ctx;const lim=A.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=5;lim.attack.value=.004;lim.release.value=.18;lim.connect(A.destination); out=A.createGain();out.gain.value=nyala?.8:0;out.connect(lim);mulut=A.createGain();mulut.gain.value=nyala?.9:0;mulut.connect(lim);nb=N();
   gema=A.createConvolver();{const L=A.sampleRate*1.1|0,b=A.createBuffer(2,L,A.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<L;i++){const t=i/L;lp+=((Math.random()*2-1)-lp)*(.5-.38*t);d[i]=lp*Math.pow(1-t,3.2)*(i<A.sampleRate*.012?.2:1)}for(const [ms_,g] of[[.021,.5],[.037,.36],[.058,.25]])d[(ms_*(1+c*.13)*A.sampleRate)|0]+=g}gema.buffer=b} gemaG=A.createGain();gemaG.gain.value=.16;gema.connect(gemaG).connect(out);
   MB_={motor:bufMesin('motor'),mobil:bufMesin('mobil'),besar:bufMesin('besar')}; mf=A.createBiquadFilter();mf.type='lowpass';mf.frequency.value=900;mf.Q.value=.6;mg=A.createGain();mg.gain.value=0;mf.connect(mg).connect(out);mg.connect(gema);
@@ -32,7 +32,7 @@ const desis=(t0,d,g,f,q=1)=>{ if(!A)return;const t=A.currentTime+t0,s=A.createBu
 const terompet=(F,t0,d,g)=>{ if(!A)return;const t=A.currentTime+t0,k=A.createGain(),f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.45;k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(g,t+.018);k.gain.setValueAtTime(g*.92,t+d-.03);k.gain.linearRampToValueAtTime(0,t+d);f.connect(k);k.connect(tuju||out);if(gema&&!tuju)k.connect(gema);for(const x of F)for(const e of[-3,4]){const o=A.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(x*.97,t);o.frequency.linearRampToValueAtTime(x,t+.03);o.detune.value=e;o.connect(f);o.start(t);o.stop(t+d+.02)} };
 export const klakson=(k,g=1)=>{ if(k==='bus'||k==='truk')terompet([208,262,311],0,.75,.12*g);else if(['matic','ojol','bebek','bajaj'].includes(k)){terompet([438],0,.09,.12*g);terompet([438],.14,.15,.12*g)}else{const d=Math.random()<.5?.16:.38;terompet([392,494],0,d,.10*g);if(d<.2)terompet([392,494],.24,.22,.10*g)} };
 // langkah: tumit, badan sepatu, lalu gesekan ujung; tiap langkah sedikit berbeda
-export const langkah=l=>{const v=.85+Math.random()*.3,g=l?.42:.25;desis(0,.035,g*v,1900*v,.9);desis(.004,.07,g*1.25*v,260*v,1.1);nada(96*v,0,.045,g*.5,'sine',58);desis(l?.05:.085,.06,g*.42*v,2700*v,.7)}, pukul=()=>{desis(0,.13,.5,300,.7);nada(120,0,.12,.25,'sine',50)}, tabrak=v=>{desis(0,.35,Math.min(.7,v*.05),420,.5);nada(90,0,.2,.2,'sine',40)}, foto=()=>{desis(0,.05,.5,4000);desis(.09,.06,.4,3000)}, uang=()=>[784,988,1319].forEach((f,i)=>nada(f,i*.09,.22,.1,'triangle')), peluit=()=>{nada(2300,0,.14,.07,'square',2500);nada(2400,.2,.4,.07,'square',2300)}, sirene=()=>{nada(700,0,.45,.05,'triangle',1150);nada(1150,.45,.45,.05,'triangle',700)}, tring=()=>nada(1200,0,.1,.06,'sine');
+export const langkah=l=>{if(pijak(l))return;const v=.85+Math.random()*.3,g=l?.42:.25;desis(0,.035,g*v,1900*v,.9);desis(.004,.07,g*1.25*v,260*v,1.1);nada(96*v,0,.045,g*.5,'sine',58);desis(l?.05:.085,.06,g*.42*v,2700*v,.7)}, pukul=()=>{desis(0,.13,.5,300,.7);nada(120,0,.12,.25,'sine',50)}, tabrak=v=>{desis(0,.35,Math.min(.7,v*.05),420,.5);nada(90,0,.2,.2,'sine',40)}, foto=()=>{desis(0,.05,.5,4000);desis(.09,.06,.4,3000)}, uang=()=>[784,988,1319].forEach((f,i)=>nada(f,i*.09,.22,.1,'triangle')), peluit=()=>{nada(2300,0,.14,.07,'square',2500);nada(2400,.2,.4,.07,'square',2300)}, sirene=()=>{nada(700,0,.45,.05,'triangle',1150);nada(1150,.45,.45,.05,'triangle',700)}, tring=()=>nada(1200,0,.1,.06,'sine');
 /* ---------- suasana ---------- */
 let hj,hg,kr,krg; const loop=(tp,f,q)=>{const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=nb;s.loop=true;b.type=tp;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(out);s.start(0,Math.random());return g};
 export function suasana(hujan,kereta,pesawat){ if(!A||!isFinite(hujan+kereta+pesawat))return; if(!hj){hj=loop('highpass',1800,.3);hg=loop('bandpass',520,.4);kr=loop('lowpass',170,.6);krg=loop('bandpass',900,.8)} const t=A.currentTime;hj.gain.setTargetAtTime(hujan*.055,t,.5);hg.gain.setTargetAtTime(hujan*.05,t,.5);kr.gain.setTargetAtTime(kereta*.55+pesawat*.5,t,.2);krg.gain.setTargetAtTime(kereta*.07+pesawat*.05,t,.2) }
@@ -69,8 +69,44 @@ export const teriak=()=>{nada(420,0,.28,.06,'sawtooth',560);desis(0,.24,.06,1500
 export const redam=v=>{ if(out)out.gain.setTargetAtTime(nyala?.8*(1-.55*v):0,A.currentTime,.18) };
 // memutar satu rekaman kalimat: arah, ruang (gema kenangan), dan jalur telepon. Mengembalikan fungsi untuk menghentikannya.
 export const urai=d=>new Promise((r,x)=>A?A.decodeAudioData(d,r,x):x());
-export function putarOrang(b,{laju=1,vol=1,pan=0,ruang=0,telepon=false}={}){ if(!A)return()=>{};const s=A.createBufferSource(),k=A.createGain();s.buffer=b;s.playbackRate.value=laju;k.gain.value=vol*(ruang?.95:1.25);let u=s;const f=(t,h,q,g)=>{const n=A.createBiquadFilter();n.type=t;n.frequency.value=h;if(q)n.Q.value=q;if(g)n.gain.value=g;u.connect(n);u=n}; if(telepon){f('highpass',330,.8);f('lowpass',3300,.8);f('peaking',1500,1,5)}else{f('highpass',85);f('highshelf',3800,0,ruang?-7:vol<.6?-6:-1.5)} u.connect(k);if(A.createStereoPanner&&pan){const p=A.createStereoPanner();p.pan.value=pan;k.connect(p).connect(mulut)}else k.connect(mulut);if(gema&&!telepon){const w=A.createGain();w.gain.value=ruang?.75:.10+.12*(1-vol);k.connect(w).connect(gema)}s.start();return()=>{try{k.gain.setTargetAtTime(0,A.currentTime,.02);s.stop(A.currentTime+.09)}catch{}} }
+export function putarOrang(b,{laju=1,vol=1,pan=0,ruang=0,telepon=false}={}){ if(!A)return()=>{};const s=A.createBufferSource(),k=A.createGain();s.buffer=b;s.playbackRate.value=laju;k.gain.value=vol*(ruang?.95:1.25);let u=s;const f=(t,h,q,g)=>{const n=A.createBiquadFilter();n.type=t;n.frequency.value=h;if(q)n.Q.value=q;if(g)n.gain.value=g;u.connect(n);u=n}; if(telepon){f('highpass',185,.72);f('lowpass',5500,.66);f('peaking',1300,1,1.2)}else{f('highpass',74);f('peaking',260,.9,1.15);f('peaking',3600,1.15,-1.3);f('highshelf',6300,0,ruang?-4:vol<.6?-4:-1.8)} u.connect(k);if(A.createStereoPanner&&pan){const p=A.createStereoPanner();p.pan.value=pan;k.connect(p).connect(mulut)}else k.connect(mulut);if(gema&&!telepon){const w=A.createGain();w.gain.value=ruang?.31:.046+.07*(1-vol);k.connect(w).connect(gema)}s.start();return()=>{try{k.gain.setTargetAtTime(0,A.currentTime,.02);s.stop(A.currentTime+.09)}catch{}} }
 // senandung Ibu: melodi pendek ciptaan sendiri, nada lembut dengan getar dan napas
 export const senandungIbu=(g=.055)=>{ if(!A)return;const t0=A.currentTime+.05,N=[[330,.55],[392,.55],[440,.9],[392,.45],[330,.45],[294,1.1]],o=A.createOscillator(),o2=A.createOscillator(),v=A.createOscillator(),vg=A.createGain(),l=A.createBiquadFilter(),k=A.createGain(),h=A.createGain();o.type='triangle';o2.type='sine';v.frequency.value=5.1;vg.gain.value=3.4;v.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);l.type='lowpass';l.frequency.value=900;h.gain.value=.4;o.connect(l);o2.connect(h).connect(l);l.connect(k).connect(mulut);if(gema)k.connect(gema);k.gain.setValueAtTime(0,t0);let t=t0;for(const [f,d] of N){o.frequency.setTargetAtTime(f,t,.05);o2.frequency.setTargetAtTime(f*2,t,.05);k.gain.linearRampToValueAtTime(g,t+d*.35);k.gain.linearRampToValueAtTime(g*.55,t+d);t+=d}k.gain.linearRampToValueAtTime(0,t+.7);for(const q of[o,o2,v]){q.start(t0);q.stop(t+.8)}desis(0,.5,.012,1400,.8) };
 // sambungan telepon: desis tipis selama bicara, bunyi klik saat ditutup
 let tlp=null;export const tersambung=()=>!!tlp;export const saluran=v=>{ if(!A)return;if(v&&!tlp){tlp=loop('bandpass',1700,.7);tlp.gain.setTargetAtTime(.011,A.currentTime,.1)}else if(!v&&tlp){tlp.gain.setTargetAtTime(0,A.currentTime,.05);tlp=null;desis(0,.03,.12,2400,2);for(const t of[.35,.8])nada(425,t,.22,.028,'sine')} };
+
+// Efek lokasi menggunakan bus suara utama supaya ikut saklar dan reduksi dialog.
+const rekaman={}
+async function suaraLokasi(ctx){
+ await Promise.allSettled(['warung','rintik','skuter','tapak'].map(async name=>{
+ const r=await fetch(new URL('../aset/efek/'+name+'.mp3',import.meta.url))
+ if(!r.ok)return
+ const buf=await ctx.decodeAudioData(await r.arrayBuffer())
+ if(ctx!==A)return
+ if(name==='tapak'){rekaman.tapak=buf;return}
+ const gain=A.createGain();gain.gain.value=0;gain.connect(out)
+ const source=putar(buf,gain);rekaman[name]={source,gain:gain.gain}
+ }))
+}
+let terakhir=-1,basah=0,urut=0
+export function lingkungan({hujan=0,jam=16,motor=0,dalam=false,diam=false,ramai=0}){
+ if(!A||A.currentTime-terakhir<.09)return
+ terakhir=A.currentTime;basah=hujan
+ const skuter=rekaman.skuter
+ const v=diam?.08:dalam?.16:1
+ for(const [k,x] of [['warung',(jam>=5&&jam<23?.24:.05)*(1+Math.min(1,ramai/12))],['rintik',hujan*.65],['skuter',motor?.30:0]]){
+ const param=rekaman[k]?.gain
+ if(param)param.setTargetAtTime(v*x,terakhir,.24)
+ }
+ if(skuter)skuter.source.playbackRate.setTargetAtTime(.7+Math.min(.78,motor/29),terakhir,.23)
+}
+function pijak(lari){
+ if(!rekaman.tapak||!A)return false
+ const src=A.createBufferSource(),gain=A.createGain(),now=A.currentTime
+ src.buffer=rekaman.tapak;src.playbackRate.value=(lari?1.12:.93)+Math.random()*.09
+ gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(lari?.63:.45,now+.018)
+ gain.gain.setTargetAtTime(0,now+.19,.034)
+ src.connect(gain).connect(out);src.start(now,.405+.5*(urut++%7),.36)
+ if(basah>.1)desis(.035,.115,.13*basah,3100,.65)
+ return true
+}

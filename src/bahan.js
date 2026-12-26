@@ -12,7 +12,7 @@ export const M={};
 
 const POLOS=['rukoTutup','rukoBuka','kafe','warung','pagar','kacaBiru','kacaHijau','seng','lobi','genteng','putih','kanstin','paving'].map(k=>`vL>${LAPIS[k].i}.-.5&&vL<${LAPIS[k].i}.+.5`).join('||');
 export async function buatBahan(aniso,hp){
-  const det=await teksturDetail(aniso);
+  const [det]=await Promise.all([teksturDetail(aniso),import('./sinema.js').then(m=>m.muatSinema())]);
   const kota=teksturKota(aniso), tanah=teksturTanah(aniso), dr=derau(); U.derau=dr;
   const std=(o,f,key)=>{ const m=o.fis?new T.MeshPhysicalMaterial({roughness:.6,clearcoat:1,clearcoatRoughness:.04}):new T.MeshStandardMaterial(o); m.onBeforeCompile=s=>{ Object.assign(s.uniforms,{uMalam:U.malam,uJam:U.jam,uTidur:U.tidur,uWaktu:U.waktu,uBasah:U.basah,uKota:{value:kota.t},uTanah:{value:tanah},uSel:{value:kota.cells},uDr:{value:dr},uDet:{value:det},uSunV:U.sunV,uSunC:U.sunC,uRg:{value:RUANG}}); f(s) }; m.customProgramCacheKey=()=>key; return m };
   // gedung
@@ -21,7 +21,7 @@ export async function buatBahan(aniso,hp){
 attribute vec2 aUv; attribute vec4 aC; attribute vec4 aL; varying vec2 vU; varying vec4 vC; flat varying float vK; varying float vL; varying float vY; varying vec3 vPo; varying vec3 vNo; uniform float uJam; flat varying float vBk; varying vec3 vPw;`).replace('#include <begin_vertex>',`#include <begin_vertex>
 vU=aUv; vC=aC; vK=floor(aC.a*255.+.5)/255.; vL=aL.x*255.; vY=position.y; vPo=position; vNo=normal; vPw=(modelMatrix*vec4(position,1.)).xyz-cameraPosition; vBk=1.; if(aL.z>.001){ float ja=aL.y*25.5,jb=aL.z*25.5; vBk=jb-ja>23.9?2.:step(ja,uJam)*step(uJam,jb); if(vBk<.5)vL=mod(floor(aC.a*255.+.5),3.)<1.5?${LAPIS.rukoTutup.i}.:${LAPIS.rukoTutup2.i}.; }`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-precision highp sampler2DArray; uniform sampler2DArray uKota; uniform vec2 uSel[${NLAPIS}]; uniform float uMalam; varying vec2 vU; varying vec4 vC; flat varying float vK; varying float vL; varying float vY; varying vec3 vPo; varying vec3 vNo; uniform sampler2DArray uDet; uniform sampler2D uDr; float gMask; vec3 gEm; vec3 gNw; float gKt,gKr; varying vec3 vPw; uniform float uTidur; uniform vec4 uRg[${NLAPIS}]; uniform vec3 uSunC; flat varying float vBk;
+precision highp sampler2DArray; uniform sampler2DArray uKota; uniform vec2 uSel[${NLAPIS}]; uniform float uMalam,uBasah; varying vec2 vU; varying vec4 vC; flat varying float vK; varying float vL; varying float vY; varying vec3 vPo; varying vec3 vNo; uniform sampler2DArray uDet; uniform sampler2D uDr; float gMask; vec3 gEm; vec3 gNw; float gKt,gKr; varying vec3 vPw; uniform float uTidur; uniform vec4 uRg[${NLAPIS}]; uniform vec3 uSunC; flat varying float vBk;
 float h21(vec2 p);
 // menelusuri garis pandang ke dalam ruangan kotak: lantai, langit-langit, dinding, perabot, tirai
 vec3 ruang(vec2 f,vec2 uk,vec3 d,vec2 id,float hs,out float tirai){ vec3 p=vec3(f*uk,0.); float dl=3.2+hs*2.2; vec3 t=vec3((d.x>0.?uk.x-p.x:-p.x)/(abs(d.x)<1e-4?1e-4:d.x),(d.y>0.?uk.y-p.y:-p.y)/(abs(d.y)<1e-4?1e-4:d.y),dl/max(d.z,1e-3)); float m=min(t.x,min(t.y,t.z)); vec3 q=p+d*m; if(uk.y>4.2)dl+=4.; vec3 cat=mix(vec3(.62,.56,.46),vec3(.42,.52,.52),h21(id+4.7)); cat=mix(cat,vec3(.68,.67,.63),step(.5,h21(id+8.1)));
@@ -41,10 +41,33 @@ if(tgk&&abs(vL-${LAPIS.plester.i}.)<.5&&jr<140.){ // dinding samping: garis lant
   float mu=du.x/6.5+kv*1.7,mi=floor(mu),mf=fract(mu); if(h21(vec2(mi,kv))>.34){ float tp=2.1+1.3*h21(vec2(mi,kv+4.))+.25*texture2D(uDr,vec2(du.x/5.,.3)).b; float al=smoothstep(.02,.05,mf)*smoothstep(.02,.05,1.-mf)*smoothstep(tp,tp-.12,vY)*smoothstep(.18,.3,vY);
   float mk=h21(vec2(mi+7.,kv)),xx=mf*6.5,lv=xx*.42+sin(vY*1.9+mk*6.)*.55+sin(xx*1.15+vY*.8+mk*9.)*.75+sin(xx*.6-vY*2.3+mk*4.)*.35+mk*5.+4.,ix=floor(lv),fx=fract(lv),hp=h21(vec2(ix,mi+kv)); vec3 p1=mk<.5?vec3(.93,.42,.16):vec3(.10,.45,.62),p2=mk<.5?vec3(.12,.36,.52):vec3(.92,.66,.18),p3=mk<.5?vec3(.95,.76,.30):vec3(.78,.22,.30); vec3 pa=hp<.3?p1:hp<.55?p2:hp<.8?p3:vec3(.90,.86,.76); pa=pow(pa,vec3(1.8))*.8; float gr=smoothstep(.10,.05,fx); pa=mix(pa,vec3(.03,.035,.05),gr); pa*=.82+.3*texture2D(uDr,du/2.7).b; diffuseColor.rgb=mix(diffuseColor.rgb,pa,al*.92); } }
  float pp=(fract(du.x/8.7+kv*.21)-.5)*8.7,pr=abs(pp)/.055; if(pr<1.){ diffuseColor.rgb=vec3(.42,.43,.42)*(.55+.45*sqrt(1.-pr*pr)); gNw+=tg*(pp/.055)*.8; } else diffuseColor.rgb*=1.-.3*smoothstep(.16,.055,pp+.03)*step(0.,pp); }
+if(tgk&&jr<115.&&gKt<.5){
+ float damp=(1.-smoothstep(.0,1.1,vY))*smoothstep(.19,.74,texture2D(uDr,du/3.4).b);
+ float film=smoothstep(.35,1.,uBasah)*(.28+.55*damp);
+ diffuseColor.rgb*=1.-.26*damp-.24*film;
+ gNw+=tg*(texture2D(uDr,du*vec2(.78,.07)).r-.5)*.09*film;
+}
 vec2 sel=floor(vU*uSel[int(vL+.5)]); float hs=mix(h21(sel+vK*97.13+.37),h21(vec2(floor(sel.x/3.+vK*3.),sel.y)+vK*97.13+.37),.7), nyala=step(vK<.002?2.:vBk>1.5?.1:mix(.52,.9,uTidur),hs); vec3 wl=mix(vec3(1.,.72,.38),vec3(.86,.93,1.),step(.86,h21(sel+vK*31.7+3.1)));
 if(gKt>.5){ gNw=(tg*(h21(sel+1.7)-.5)+bt*(h21(sel+5.3)-.5))*.055; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.45,.48),.5); }
 { vec3 ew=tx.rgb*wl; float le=dot(ew,vec3(.3,.6,.1)); gEm=mix(vec3(le)*wl,ew,.35)*gMask*nyala*uMalam*(.10+1.15*pow(h21(sel*1.3+vK*13.7+.9),1.7)); } if(abs(vL-${LAPIS.led.i}.)<.5){ gEm=tint*(.05+uMalam*2.6); gKt=0.; } gKr=0.;
-vec4 rg=uRg[int(vL+.5)]; if(rg.x>0.&&gKt>.5&&tgk&&jr<150.){ vec3 vw=normalize(vPw), n0=nw; float sgn=dFdx(vU.x)*dFdx(du.x)+dFdy(vU.x)*dFdy(du.x)<0.?-1.:1.; vec2 rc=vU*rg.xy,id=floor(rc)+floor(vK*255.)*.37; vec3 d=vec3(dot(vw,tg)*sgn,vw.y,max(-dot(vw,n0),.02)); float hr=h21(id+.7),tr; vec3 ri=ruang(fract(rc),rg.zw,d,id,hr,tr); float dk=1.-smoothstep(70.,150.,jr), ny=step(vK<.002?2.:vBk>1.5?.1:mix(.5,.88,uTidur),h21(id+vK*97.13+.37)); vec3 wr=mix(vec3(1.,.66,.34),vec3(.82,.92,1.),step(.74,h21(id+vK*31.7+3.1))); vec3 mm=ri*wr*(ny*(.16+.95*hr*hr)*(rg.w>4.2?.8:1.)+.012)*uMalam*(tr>.5?.6:1.); vec3 sg=ri*((uSunC*.05+.03)*(1.-uMalam)+step(.45,hr)*vec3(.17,.155,.13))*(tr>.5?1.3:.9); float F=.06+.94*pow(1.-clamp(d.z,0.,1.),4.); gEm=mix(gEm,(mm+sg)*(1.-F*.8),dk); gKr=dk; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.98,1.)*(.07+.86*pow(1.-clamp(d.z,0.,1.),3.5)),dk); }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.07,gKt);').replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(gKt*.72,1.,gKr);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm; totalEmissiveRadiance+=diffuseColor.rgb*(1.-gKr)*vec3(1.,.8,.6)*uMalam*.045*smoothstep(14.,0.,vY);').replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*gNw);');
+if(abs(vL-${LAPIS.kafe.i}.)<.5||abs(vL-${LAPIS.rukoBuka.i}.)<.5||abs(vL-${LAPIS.warung.i}.)<.5){
+ vec2 tienda=fract(vU);
+ float cover=smoothstep(.73,.91,tienda.y);
+ diffuseColor.rgb*=mix(vec3(.98),vec3(.49,.54,.59),cover*(1.-step(.91,tienda.y)));
+ gEm=tx.rgb*gMask*vec3(1.,.73,.43)*(.22+uMalam*3.1);
+}
+vec4 rg=uRg[int(vL+.5)]; if(rg.x>0.&&gKt>.5&&tgk&&jr<150.){ vec3 vw=normalize(vPw), n0=nw; float sgn=dFdx(vU.x)*dFdx(du.x)+dFdy(vU.x)*dFdy(du.x)<0.?-1.:1.; vec2 rc=vU*rg.xy,id=floor(rc)+floor(vK*255.)*.37; vec3 d=vec3(dot(vw,tg)*sgn,vw.y,max(-dot(vw,n0),.02)); float hr=h21(id+.7),tr; vec3 ri=ruang(fract(rc),rg.zw,d,id,hr,tr); float dk=1.-smoothstep(70.,150.,jr), ny=step(vK<.002?2.:vBk>1.5?.1:mix(.5,.88,uTidur),h21(id+vK*97.13+.37)); vec3 wr=mix(vec3(1.,.66,.34),vec3(.82,.92,1.),step(.74,h21(id+vK*31.7+3.1))); vec3 mm=ri*wr*(ny*(.16+.95*hr*hr)*(rg.w>4.2?.8:1.)+.012)*uMalam*(tr>.5?.6:1.); vec3 sg=ri*((uSunC*.05+.03)*(1.-uMalam)+step(.45,hr)*vec3(.17,.155,.13))*(tr>.5?1.3:.9); // Kisi tirai dan bayangan penghuni di balik sebagian jendela
+ vec2 pane=fract(rc);
+ float shade=step(.74,hr)*step(1.-.6*h21(id+2.3),pane.y);
+ float slat=smoothstep(.42,.52,fract(pane.y*18.));
+ vec2 person=(pane-vec2(.24+.52*h21(id+.9),.46))*vec2(2.2,1.);
+ float body=1.-smoothstep(.115,.14,length(vec2(person.x,person.y*.42)));
+ float head=1.-smoothstep(.069,.084,length(person-vec2(0.,.31)));
+ float silhouette=step(.85,h21(id+4.))*max(body,head)*step(person.y,.25)+step(.85,h21(id+4.))*head;
+ float nearRoom=1.-smoothstep(23.,64.,jr);
+ mm*=1.-nearRoom*clamp(shade*(.44+.36*slat)+.77*silhouette,0.,.92);
+ sg*=1.-nearRoom*shade*(.18+.38*slat);
+ float F=.06+.94*pow(1.-clamp(d.z,0.,1.),4.); gEm=mix(gEm,(mm+sg)*(1.-F*.8),dk); gKr=dk; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.98,1.)*(.07+.86*pow(1.-clamp(d.z,0.,1.),3.5)),dk); }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness-.21*smoothstep(.45,1.,uBasah),.095,gKt);').replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(gKt*.72,1.,gKr);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm; totalEmissiveRadiance+=diffuseColor.rgb*(1.-gKr)*vec3(1.,.8,.6)*uMalam*.045*smoothstep(14.,0.,vY);').replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*gNw);');
   },'gedung');
   // tanah: digambar sebagai lapisan cat
   const buatTanah=(mark)=>std({roughness:.9,metalness:0,transparent:mark,depthWrite:false},s=>{
@@ -62,6 +85,15 @@ if(ly>3.5&&ly<5.5){ // campuran lapisan menurut tinggi permukaan (teknik splat):
 if(ly>5.5&&ly<6.5){ vec2 a=texture2D(uDr,vP/16.+uWaktu*.012).rg-.5,b=texture2D(uDr,vP/9.+vec2(-uWaktu*.02,uWaktu*.009)).rg-.5; gN=(a+b)*.32; gR=.06; }
 else if(ly<4.5||kota){ float pd=smoothstep(.652,.69,n1.b*.62+n2.b*.42+uBasah*.16-.08)*step(.01,uBasah); if(ly>1.5)pd*=.75; if(kota){ float km=texture2D(uDr,vP/9.3+.6).b; col*=mix(1.,.74,smoothstep(.5,.78,km)); col*=mix(1.,.55,smoothstep(.80,.9,texture2D(uDr,vP/2.6).b)*.6); } col*=mix(1.,.36,pd); gR=mix(gR*mix(1.,.72,uBasah),.045,pd); gN=(n2.rg-.5)*.05*pd; }
 { float jr=length(vViewPosition),kd=1.-smoothstep(25.,90.,jr); float dl=ly<1.5?1.:ly>4.5&&ly<5.5?2.:0.; vec3 d1=texture(uDet,vec3(vP/(dl==1.?1.15:dl==2.?3.1:2.3),dl)).rgb; float am=ly>5.5&&ly<6.5?0.:1.; if(am>.5){ col*=1.+(d1.b-.5)*(dl==1.?.85:.8)*kd; gN+=(d1.rg-.5)*(dl==1.?.5:.75)*kd*(1.-smoothstep(.2,.05,gR)); } if(ly<1.5){ float o1=texture2D(uDr,vP/27.).b,o2=texture2D(uDr,vP.yx/7.3).b; col*=mix(1.,.72,smoothstep(.58,.74,o1)); col*=mix(1.,.8,smoothstep(.62,.8,o2)); } }
+if(ly<1.5){
+ float fade=1.-smoothstep(18.,64.,length(vViewPosition));
+ float wet=smoothstep(.32,1.,uBasah);
+ vec3 grit=texture2D(uDr,vP.yx*.82).rgb;
+ float patches=smoothstep(.39,.68,n2.b*.62+n1.b*.24+grit.b*.14);
+ col*=mix(.91,1.10,patches)*(1.-wet*(.09+.17*patches));
+ gR=clamp(gR*(1.-.36*wet*patches),.05,1.);
+ gN+=(grit.rg-.5)*.085*fade*smoothstep(.07,.38,gR);
+}
 diffuseColor.rgb=col;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(gN.x,0.,gN.y));');
   },mark?'marka':'tanah');
   // benda serbaguna: warna per titik + sifat permukaan (kasar, logam, menyala, dicat)

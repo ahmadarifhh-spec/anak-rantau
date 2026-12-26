@@ -10,10 +10,10 @@ const {floor,hypot,max,min,abs,sin,cos,PI,round,sqrt,atan2}=Math; export const T
 const tk=(x,z)=>x+'_'+z, halus=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // palet langit dan cahaya menurut tinggi matahari: tengah malam, jam biru, terbenam, jam emas, siang, terik
 const PALET=[
- {e:-.34,zen:0x0a1030,mid:0x1b1f46,hor:0x5c4252,sur:0x5a3a50,mat:0xff8a50,atas:0x5a5c80,bawah:0x7a5a42,rim:0x4c4468,w:0,kuat:0,ruang:.86},
- {e:-.12,zen:0x16246a,mid:0x553c8a,hor:0xc65f6c,sur:0xff7a4e,mat:0xff7a58,atas:0x857ea6,bawah:0x84604e,rim:0x8a5a78,w:.85,kuat:.5,ruang:1.1},
- {e:.02,zen:0x2a3f98,mid:0xa8609a,hor:0xff9c62,sur:0xffa045,mat:0xff8a4c,atas:0xbaaabe,bawah:0xa2785e,rim:0xe08a6a,w:1,kuat:3,ruang:1.7},
- {e:.17,zen:0x3a68bc,mid:0xa894c4,hor:0xffc68e,sur:0xffba68,mat:0xffb468,atas:0xc8c0cc,bawah:0xb89a7a,rim:0xffb884,w:.62,kuat:9.4,ruang:2.0},
+ {e:-.34,zen:0x091727,mid:0x172d49,hor:0x72504a,sur:0x5a3a50,mat:0xff8a50,atas:0x5a5c80,bawah:0x7a5a42,rim:0x4c4468,w:0,kuat:0,ruang:.86},
+ {e:-.12,zen:0x17355b,mid:0x585576,hor:0xc65f6c,sur:0xff7a4e,mat:0xff7a58,atas:0x857ea6,bawah:0x84604e,rim:0x8a5a78,w:.85,kuat:.5,ruang:1.1},
+ {e:.02,zen:0x26578c,mid:0xb47d7d,hor:0xff9c62,sur:0xffa045,mat:0xff8a4c,atas:0xbaaabe,bawah:0xa2785e,rim:0xe08a6a,w:1,kuat:3,ruang:1.7},
+ {e:.17,zen:0x356da4,mid:0x9caec3,hor:0xffc68e,sur:0xffba68,mat:0xffb468,atas:0xc8c0cc,bawah:0xb89a7a,rim:0xffb884,w:.62,kuat:9.4,ruang:2.0},
  {e:.42,zen:0x2f78cc,mid:0x84b6e2,hor:0xf0e6d6,sur:0xffe0b0,mat:0xffe2b8,atas:0xbccbe6,bawah:0x9c9284,rim:0xe8dcc8,w:.10,kuat:10,ruang:1.35},
  {e:1,zen:0x1f66c4,mid:0x6cb0e8,hor:0xd8e8ee,sur:0xffffff,mat:0xfff2dc,atas:0xbccfe8,bawah:0x9a968c,rim:0xcfdff0,w:0,kuat:10.8,ruang:1.0} ];
 function palet(el,pagi){ let i=0;while(i<PALET.length-2&&el>PALET[i+1].e)i++; const a=PALET[i],b=PALET[i+1],k=min(1,max(0,(el-a.e)/(b.e-a.e))),o={}; for(const n in a)o[n]=n==='e'?0:n==='w'||n==='kuat'||n==='ruang'?a[n]+(b[n]-a[n])*k:new T.Color(a[n]).lerp(new T.Color(b[n]),k); if(pagi&&o.w>0){const q=o.w*.55;o.mid.lerp(new T.Color(0xc79ac0),q*.5);o.sur.lerp(new T.Color(0xffc890),q);o.hor.lerp(new T.Color(0xffcfa8),q*.6)} return o }
@@ -28,7 +28,7 @@ const MAKS={onthel:20,bolabatu:40,lampuAntik:140,lampion:160,rakbaju:160,bal:120
 
 export class Dunia{
   constructor(scene,renderer,info,mutu){ this.scene=scene;this.rd=renderer;this.info=info;this.q=mutu;this.near=new Map;this.far=new Map;this.jobs=new Map;this.id=0;this.hilang=new Set;this.O={x:0,z:0};this.jam=15.7;this.mendung=0;this.kilat=0;this.onLoad=[];this.onUnload=[];
-    const url=new URL('./worker.js',import.meta.url); this.w=[0,1].map(()=>{ const w=new Worker(url,{type:'module'}); w.postMessage({init:new URL('../data/',import.meta.url).href,packs:info.packs,pola:info.pola}); w.sibuk=0; w.onmessage=e=>this.terima(w,e.data); w.onerror=e=>{console.error('worker',e.message);this.galat=e.message}; return w });
+    const url=new URL('./worker.js',import.meta.url); this.w=[0,1].map(()=>{ const w=new Worker(url,{type:'module'}); w.postMessage({init:new URL('../data/',import.meta.url).href,packs:info.packs,pola:info.pola}); w.sibuk=0; w.onmessage=e=>this.terima(w,e.data); w.onerror=e=>{console.error('worker',e.message);this.galat=e.message||"Peta gagal"}; return w });
     this.packs=new Set(info.packs.map(p=>tk(...p))); this.langit(); this.benda(); this.ikonik(); }
   ada(tx,tz){ return this.packs.has(tk(floor(tx/4),floor(tz/4))) }
   /* ---------- langit & cahaya ---------- */
@@ -59,7 +59,7 @@ void main(){ vec3 r=normalize(d); if(r.y<-.04){ gl_FragColor=vec4(hor*.5,1.); re
   cahaya(cam){ const j=this.jam,a=(j-6)/12*PI, el=sin(a), S=new T.Vector3(cos(a)*.8,el*.74,-.68).normalize(); const siang=halus(-.04,.22,el),senja=halus(-.16,.02,el)*(1-halus(.12,.62,el)),mlm=1-halus(-.06,.12,el),emas=1-halus(.22,.96,el); U.malam.value=mlm; this.emas=(.06+.94*emas)*siang*(1-this.mendung*.9)*(1-mlm); const g=this.mendung; const C=(h)=>new T.Color(h),L=this.uL;
     const pl=palet(el,j<12),{zen,mid,hor,sur}=pl; const abuS=C(0x8a94a0).multiplyScalar(.05+.90*max(siang,senja*.5));zen.lerp(abuS.clone().multiplyScalar(.74),g*.9);mid.lerp(abuS.clone().multiplyScalar(.9),g*.9);hor.lerp(abuS,g*.85);sur.lerp(abuS,g*.8); if(this.kilat>0){zen.addScalar(this.kilat*.5);mid.addScalar(this.kilat*.55);hor.addScalar(this.kilat*.6)} L.zen.value.copy(zen);L.mid.value.copy(mid);L.hor.value.copy(hor);L.sur.value.copy(sur);L.w.value=pl.w*(1-g*.85);L.sun.value.copy(S);L.mcol.value.copy(pl.mat).multiplyScalar(max(siang,senja*.9)*(1-g*.96));L.mlm.value=mlm;L.awan.value=.46+.16*sin(j*1.7)+g*1.2;L.pagi.value=(1-g)*(j<12?halus(5.3,6.2,j)*(1-halus(8.6,10.5,j)):0);
     KLASTER.forEach(([x,z,l,t],i)=>{const dx=x-cam.x-this.O.x,dz=z-cam.z-this.O.z,d=hypot(dx,dz);L.kl.value[i].set(atan2(dz,dx),min(1.1,l/max(d,600)),min(.20,t/max(d,1500))*halus(700,2200,d),0)});
-    this.scene.fog.color.copy(hor).lerp(mid,.18+.3*L.w.value).multiplyScalar(.94);this.scene.fog.density=.00044+senja*.0005+mlm*.0002+g*.0007+(this.hujan||0)*.0022;
+    this.scene.fog.color.copy(hor).lerp(mid,.18+.3*L.w.value).multiplyScalar(.94);this.scene.fog.density=.00054+senja*.0005+mlm*.0002+g*.0007+(this.hujan||0)*.0022;
     const moon=el<-.17; const D=moon?new T.Vector3(-.55,.62,-.60).normalize():S.clone().setY(max(S.y,.12)).normalize(); this.sun.color.copy(moon?C(0xb4c0e8):pl.mat); this.sun.intensity=(moon?.62*halus(-.17,-.30,el):pl.kuat)*(1-g*.88)+this.kilat*2; this.hemi.color.copy(pl.atas);this.hemi.groundColor.copy(pl.bawah);this.hemi.intensity=pl.ruang+g*.35*(1-mlm*.7); this.scene.environmentIntensity=.82+g*.15; this.rim=pl.rim;
     const R=this.RB||80,tx=2*R/(MUTU[this.q].bayang||1024); const p=cam.clone(); const q=new T.Matrix4().lookAt(D,new T.Vector3,new T.Vector3(0,1,0)),iq=q.clone().invert();p.applyMatrix4(iq);p.x=round(p.x/tx)*tx;p.y=round(p.y/tx)*tx;p.applyMatrix4(q); this.sun.target.position.copy(p);this.sun.position.copy(p).addScaledVector(D,300);
     if(abs(j-this.jamE)>.2||abs(g-(this.gE??0))>.12){ this.jamE=j;this.gE=g; const o=this.pm.fromScene(this.es,0,.1,50); this.scene.environment=o.texture; if(this.envO)this.envO.dispose(); this.envO=o } this.mlm=mlm; U.sunC.value.copy(this.sun.color).multiplyScalar(this.sun.intensity*.3);U.sunV.value.copy(D).transformDirection(this.camV||new T.Matrix4) }
@@ -92,7 +92,7 @@ void main(){ vec3 r=normalize(d); if(r.y<-.04){ gl_FragColor=vec4(hor*.5,1.); re
     for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){ const tx=cx+i,tz=cz+j,d=D(tx,tz); if(d>m.tinggi||!this.ada(tx,tz))continue; const k=tk(tx,tz),nr=this.near.get(k); if(d<m.dekat){ if(!nr)L.push([d-1000,tx,tz,false]) } const f=this.far.get(k),mf=d<m.jauh?1:5; if(d>=m.dekat-60||!nr)if(!f||(f.minF>mf)||(f.minF<mf&&d>m.jauh+300))L.push([d+(f?900:0),tx,tz,true,mf]) }
     L.sort((a,b)=>a[0]-b[0]); this.antre=L.length; for(const q of L)if(this.minta(q[1],q[2],q[3],q[4])===false)break;
     for(const [k,e] of this.near)if(D(e.tx,e.tz)>m.dekat+110)this.lepas(k); for(const [k,e] of this.far)if(D(e.tx,e.tz)>m.tinggi+400)this.lepasJauh(k) }
-  siap(px,pz){ const e=this.near.get(tk(floor(px/TILE),floor(pz/TILE))); return !!e }
+  siap(px,pz){ const e=this.near.get(tk(floor(px/TILE),floor(pz/TILE))); return !!e?.r }
   petak(x,z){ return this.near.get(tk(floor(x/TILE),floor(z/TILE))) }
   susun(px,pz){ // isi ulang benda dekat pemain
     if(!this.kotor&&hypot(px-(this.sx??1e9),pz-this.sz)<14)return; this.kotor=false;this.sx=px;this.sz=pz; const O=this.O;O.x=floor(px/TILE)*TILE;O.z=floor(pz/TILE)*TILE; const mt=new T.Matrix4,q=new T.Quaternion,e=new T.Euler,v=new T.Vector3,s=new T.Vector3,Y=new T.Vector3(0,1,0); const K=MUTU[this.q].prop; let ns=0; this.sig=[];

@@ -1,4 +1,4 @@
-// Semua tekstur digambar dengan kode (tanpa aset pihak lain).
+import {teksturJalan,teksturToko} from './sinema.js';
 import * as T from '../vendor/three.module.min.js';
 import { LAPIS, NLAPIS, PAPAN } from './lapis.js';
 const R=(s=>()=>{s=s*16807%2147483647;return(s-1)/2147483646})(7331);
@@ -91,7 +91,7 @@ D.putih=(g)=>kotak(g,0,0,S,S,'#fff');
 
 export function teksturKota(aniso){
   const data=new Uint8Array(S*S*4*NLAPIS), a=cv(S),b=cv(S),g=a.getContext('2d',{willReadFrequently:true}),m=b.getContext('2d',{willReadFrequently:true}),cells=[]; const ukuran=[];
-  for(const k in LAPIS){ const l=LAPIS[k]; g.globalAlpha=1;g.clearRect(0,0,S,S);m.fillStyle='#000';m.fillRect(0,0,S,S);m.fillStyle='#fff'; D[k](g,m); if(k!=='putih'&&k!=='aspal'&&!/kaca/.test(k))bintik(g,12); const p=g.getImageData(0,0,S,S).data,q=m.getImageData(0,0,S,S).data; const o=l.i*S*S*4; for(let y=0;y<S;y++)for(let x=0;x<S;x++){ const s=(y*S+x)*4,t=o+((S-1-y)*S+x)*4; data[t]=p[s];data[t+1]=p[s+1];data[t+2]=p[s+2];data[t+3]=q[s] } cells[l.i]=new T.Vector2(l.cx,l.cy) }
+  for(const k in LAPIS){ const l=LAPIS[k]; g.globalAlpha=1;g.clearRect(0,0,S,S);m.fillStyle='#000';m.fillRect(0,0,S,S);m.fillStyle='#fff'; D[k](g,m);teksturToko(g,m,k); if(k!=='putih'&&k!=='aspal'&&!/kaca/.test(k))bintik(g,12); const p=g.getImageData(0,0,S,S).data,q=m.getImageData(0,0,S,S).data; const o=l.i*S*S*4; for(let y=0;y<S;y++)for(let x=0;x<S;x++){ const s=(y*S+x)*4,t=o+((S-1-y)*S+x)*4; data[t]=p[s];data[t+1]=p[s+1];data[t+2]=p[s+2];data[t+3]=q[s] } cells[l.i]=new T.Vector2(l.cx,l.cy) }
   const t=new T.DataArrayTexture(data,S,S,NLAPIS); t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true; return {t,cells} }
 
 /* tanah: 0 aspal 1 aspalTua 2 semen 3 paving 4 tanah 5 rumput 6 air 7 balas 8 lapangan 9 hijau ; alpha = kekasaran */
@@ -112,7 +112,7 @@ export function teksturTanah(aniso){
    ()=>{kotak(g,0,0,S,S,'#4a8260');bintik(g,24)},
    ()=>{kotak(g,0,0,S,S,'#8f8b83');halus(26,140,'74,70,64',.32);halus(12,100,'172,168,158',.26);halus(10,46,'44,42,40',.3);for(let i=0;i<3;i++){g.fillStyle=`rgba(${pk(['120,116,108','82,80,78','150,146,136'])},.55)`;g.fillRect(rr(10,330),rr(10,330),rr(70,170),rr(60,160))}g.strokeStyle='rgba(48,45,40,.5)';g.lineWidth=2.2;for(const q of[0,S/2])for(const v of[0,1]){g.beginPath();v?g.moveTo(q,0):g.moveTo(0,q);v?g.lineTo(q,S):g.lineTo(S,q);g.stroke()}retak(9,'rgba(46,42,38,.6)');bintik(g,30)}];
   const rough=[205,225,215,220,245,250,12,250,215,200,218];
-  F.forEach((f,i)=>{ g.globalAlpha=1;f(); const p=g.getImageData(0,0,S,S).data,o=i*S*S*4; for(let q=0;q<S*S;q++){data[o+q*4]=p[q*4];data[o+q*4+1]=p[q*4+1];data[o+q*4+2]=p[q*4+2];data[o+q*4+3]=rough[i]} });
+  F.forEach((f,i)=>{ g.globalAlpha=1;f();teksturJalan(g,i); const p=g.getImageData(0,0,S,S).data,o=i*S*S*4; for(let q=0;q<S*S;q++){data[o+q*4]=p[q*4];data[o+q*4+1]=p[q*4+1];data[o+q*4+2]=p[q*4+2];data[o+q*4+3]=rough[i]} });
   const t=new T.DataArrayTexture(data,S,S,N); t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true; return t }
 // derau halus untuk genangan dan riak air (rg = kemiringan, b = tinggi)
 export function derau(){ const N=256,h=new Float32Array(N*N); for(let o=0,f=4,a=1;o<5;o++,f*=2,a*=.55){ const q=Array.from({length:f*f},R),L=(i,j)=>q[((j%f+f)%f)*f+(i%f+f)%f]; for(let y=0;y<N;y++)for(let x=0;x<N;x++){ const u=x/N*f,v=y/N*f,i=u|0,j=v|0; let s=u-i,t=v-j;s=s*s*(3-2*s);t=t*t*(3-2*t); h[y*N+x]+=a*((L(i,j)*(1-s)+L(i+1,j)*s)*(1-t)+(L(i,j+1)*(1-s)+L(i+1,j+1)*s)*t) } }
