@@ -71,19 +71,20 @@ void main(){ vec2 v=asal(); vec3 bt=vec3(0.); if(air>.02){ bt=butir(v); v=clamp(
  vec3 shoulder=hdrFilm*(1.+y/12.)/(1.+y);
  vec3 film=mix(c,shoulder,.26);
  float lum=dot(film,vec3(.2126,.7152,.0722));
- film=mix(vec3(lum),film,.935);
- vec3 shade=mix(vec3(.88,1.016,1.075),vec3(.84,1.035,1.12),mlm);
+ film=mix(vec3(lum),film,.99);
+ vec3 shade=mix(vec3(.955,1.0,1.045),vec3(.88,1.01,1.12),mlm);
  vec3 light=mix(vec3(1.02,1.,.965),vec3(1.055,.997,.908),emas);
  film*=mix(shade,light,smoothstep(.035,.51,lum));
  float sore=clamp(emas*(1.-mlm*.45),0.,1.);
- film*=vec3(1.+.074*sore,1.-.028*sore,1.+.065*sore);
- film+=vec3(.013,.001,.022)*sore*(1.-smoothstep(.01,.35,lum));
- film=film*1.032-.006;
- film+=vec3(.004,.005,.007)*(1.-smoothstep(.0,.30,lum));
+ film*=vec3(1.+.050*sore,1.+.004*sore,1.-.045*sore);
+ film+=vec3(.0015,.0008,.0020)*sore*(1.-smoothstep(.01,.30,lum));
+ // lengkung S: hitam benar-benar hitam, terang benar-benar terang
+ { vec3 s=clamp(film,0.,1.); film=mix(film,s*s*(3.-2.*s),.0)+film*(1.-film)*(film-.16)*(.85-.35*mlm); }
+ film=film*1.02-.0045*(1.-.6*mlm);
  c=max(vec3(.0006),film);
  }
  { float g=dot(c,vec3(.2126,.7152,.0722)); c=mix(c,vec3(g)*vec3(.88,.97,1.1),rasa.y*.72); float r=length(q*vec2(1.,.92)); float dn=rasa.x*smoothstep(.2,.72,r); c=mix(c,vec3(g*1.25+.05,g*.22,g*.14),dn*.8); c*=1.-rasa.w*smoothstep(.12,.62,r)*.9; }
  c*=1.-dot(q,q)*.34; if(tepi>.001){ float b=.5-abs(q.y)*(1.+.0*q.x)-tepi*.5+q.x*q.x*.16*min(1.,tepi*3.); c*=smoothstep(-.03,.05,b); } c=max(c,0.); c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.005; gl_FragColor=vec4(c,1.); }`,g,{...(Q.ao?{TAJAM:1}:{}),...(Q.dof||Q.ao?{DOF:1}:{})}); this.g.dofJ.value=Q.dof?1:0 }
   lewat(m,rt){ this.q.material=m;this.rd.setRenderTarget(rt);this.rd.render(this.s2,this.kam) }
-  gambar(dt,D){ const {rd,cam,u,g,Q}=this; {const s=rd.shadowMap;s.autoUpdate=!this.hemat;if(this.hemat){this.gn=(this.gn||0)+1;s.needsUpdate=!!(this.gn&1)||this.dalam||!!this.paksa}} rd.setRenderTarget(this.rt);rd.clear();rd.render(this.scene,cam);!this.dalam&&this.efek&&this.efek.siap&&this.efek.gambar(cam,this.rt); this.g.air.value+=((this.dalam||this.teduh?0:Math.min(1,D.hujan||0))-this.g.air.value)*Math.min(1,dt*(this.dalam?6:.7)); u.tC.value=this.rt.texture;u.tD.value=this.rt.depthTexture; u.iP.value.copy(cam.projectionMatrixInverse);u.P.value.copy(cam.projectionMatrix);u.cW.value.copy(cam.matrixWorld);u.campos.value.copy(cam.position);u.tDr.value=U.derau; const S=D.uL.sun.value;u.sun.value.copy(S);u.scol.value.copy(D.uL.mcol.value);u.kabut.value=D.scene.fog.density;u.hor.value.copy(D.uL.hor.value);u.mid.value.copy(D.uL.mid.value);u.sur.value.copy(D.uL.sur.value);u.wj.value=g.wj.value=D.uL.w.value;u.emas.value=g.emas.value=D.emas||0;g.tD.value=this.rt.depthTexture;g.iP.value=u.iP.value;u.hujan.value=D.hujan||0; {const m=D.mlm||0,e=D.emas||0,k=D.mendung||0;g.toneMappingExposure.value=(.64+.14*e+.36*k)*(1-m)+1.95*m} const p=S.clone().multiplyScalar(4000).add(cam.position).project(cam),dep=S.dot(cam.getWorldDirection(new T.Vector3)); u.sp.value.set(p.x*.5+.5,p.y*.5+.5,dep>0?Math.min(1,dep*1.6)*(.24+.42*(D.emas||0))*Math.max(0,1-Math.max(Math.abs(p.x),Math.abs(p.y))*.45):0);
+  gambar(dt,D){ const {rd,cam,u,g,Q}=this; {const s=rd.shadowMap;s.autoUpdate=!this.hemat;if(this.hemat){this.gn=(this.gn||0)+1;s.needsUpdate=!!(this.gn&1)||this.dalam||!!this.paksa}} rd.setRenderTarget(this.rt);rd.clear();rd.render(this.scene,cam);!this.dalam&&this.efek&&this.efek.siap&&this.efek.gambar(cam,this.rt); this.g.air.value+=((this.dalam||this.teduh?0:Math.min(1,D.hujan||0))-this.g.air.value)*Math.min(1,dt*(this.dalam?6:.7)); u.tC.value=this.rt.texture;u.tD.value=this.rt.depthTexture; u.iP.value.copy(cam.projectionMatrixInverse);u.P.value.copy(cam.projectionMatrix);u.cW.value.copy(cam.matrixWorld);u.campos.value.copy(cam.position);u.tDr.value=U.derau; const S=D.uL.sun.value;u.sun.value.copy(S);u.scol.value.copy(D.uL.mcol.value);u.kabut.value=D.scene.fog.density;u.hor.value.copy(D.uL.hor.value);u.mid.value.copy(D.uL.mid.value);u.sur.value.copy(D.uL.sur.value);u.wj.value=g.wj.value=D.uL.w.value;u.emas.value=g.emas.value=D.emas||0;g.tD.value=this.rt.depthTexture;g.iP.value=u.iP.value;u.hujan.value=D.hujan||0; {const m=D.mlm||0,e=D.emas||0,k=D.mendung||0;g.toneMappingExposure.value=(.70+.33*e+.40*k)*(1-m)+2.45*m} const p=S.clone().multiplyScalar(4000).add(cam.position).project(cam),dep=S.dot(cam.getWorldDirection(new T.Vector3)); u.sp.value.set(p.x*.5+.5,p.y*.5+.5,dep>0?Math.min(1,dep*1.6)*(.24+.42*(D.emas||0))*Math.max(0,1-Math.max(Math.abs(p.x),Math.abs(p.y))*.45):0);
     if(this.ao){u.tAO.value=this.ao.texture;this.lewat(this.mAO,this.ao)} if(this.gr){u.tG.value=this.gr.texture;if(u.sp.value.z>.01&&S.y>-.05)this.lewat(this.mG,this.gr);else{u.sp.value.z=0}} this.lewat(this.mX,this.cx); if(this.bloom){const a=rd.autoClear;this.bloom.renderToScreen=false;this.bloom.strength=.13+.24*g.mlm.value+.085*g.wj.value;this.bloom.render(rd,null,this.cx,dt,false);rd.autoClear=a} g.tC.value=this.cx.texture;g.t.value=(g.t.value+dt)%60; this.lewat(this.mF,null) } }
