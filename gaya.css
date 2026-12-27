@@ -257,3 +257,4 @@ body.setir:not(.hp) #kawanB{display:none}
 @media(orientation:portrait){.hp.lega.adaArah #cari{top:calc(166px + env(safe-area-inset-top))}.hp.lega.adaArah #notif{top:calc(158px + env(safe-area-inset-top));left:calc(50% - 34px);width:calc(100vw - 98px)}.hp.lega.setir #laju{bottom:166px}}
 @media(orientation:landscape){.hp.lega.adaArah #notif{top:calc(70px + env(safe-area-inset-top))}}
 @media(max-height:480px){.hp.setir #laju{right:212px;bottom:20px}.hp.lega.adaArah #cari{top:calc(70px + env(safe-area-inset-top))}}
+@media(max-width:1080px){body:not(.hp):not(.pov) #bawah{bottom:calc(84px + env(safe-area-inset-bottom))}}
