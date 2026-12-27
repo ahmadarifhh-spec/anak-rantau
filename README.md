@@ -16,6 +16,7 @@ Laptop: WASD jalan, 1/2/3 pilih jalan/jalan cepat/lari, Shift lari sesaat, Spasi
 - `src/lalu.js`: lalu lintas dan pejalan kaki; `src/hidup.js`: hujan, pedagang keliling, kereta, hewan, dan lainnya
 - `src/orang.js`: warga (sendi ditekuk di shader); `src/model.js`: kendaraan dan perabot
 - `src/bahan.js`, `src/pasca.js`: bahan permukaan dan tahap akhir gambar (bayangan celah, sinar, pantulan, warna)
+- `src/amuk.js`: reaksi warga saat pemain bikin masalah (nimbrung, ganti rugi, keroyokan) dan kejahatan warga lain yang berakhir ditangkap polisi; `src/sekat.js`: pagar, tembok, dan perabot yang tergambar otomatis jadi padat
 - `src/kokpit.js`: kamera POV dengan stang, tangan, meter yang hidup, dan spion yang memantulkan jalan di belakang; bentuknya dipahat `tools/kokpit/` ke `data/kokpit.json`
 - `src/wilayah.js`: 44 kecamatan, tempat khasnya, dan kapal ke Kepulauan Seribu; `src/khas.js`: bentuk bangunan khas; letaknya dihitung `tools/khas/letak.mjs`, petak pulau digabung `tools/khas/gabung.py`
 - `src/cahaya.js`: peta cahaya setempat (lampu jalan, toko, tenda, lampu kendaraan) dan peta keterbukaan langit (gang teduh)

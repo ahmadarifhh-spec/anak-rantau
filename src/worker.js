@@ -1,3 +1,4 @@
+import { kumpul, denah } from './sekat.js';
 import { bukaGz } from './buka.js';
 import { decode, build, buildFar, PER } from './gen.js';
 const packs=new Map(), tiles=new Map(); let DATA='', pola='p_#.bin', ada=new Set(), LM=[];
@@ -15,4 +16,4 @@ function bersih(r,tx,tz){ const Q=lmDi(tx,tz);if(!Q.length||!r||!r.props)return 
 const get=(x,z)=>tiles.get(x+'_'+z);
 onmessage=async e=>{ const m=e.data; if(m.init){DATA=m.init;if(m.pola)pola=m.pola;ada=new Set(m.packs.map(p=>p[0]+'_'+p[1]));LM=(m.lm||[]).filter(l=>l.b&&l.b!=='gapura');return}
   try{ const {id,tx,tz,far,q,minF}=m; const js=[]; if(far)js.push(load(tx,tz)); else for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)js.push(load(tx+i,tz+j)); await Promise.all(js); await load(tx,tz);
-    const r=far?buildFar(tx,tz,get,minF):bersih(build(tx,tz,get,q),tx,tz); const tr=[]; if(r){ const add=a=>{ if(a&&a.buffer&&a.buffer.byteLength)tr.push(a.buffer) }; const gb=g=>g&&Object.values(g).forEach(add); if(far){gb(r.far);gb(r.base);gb(r.road)}else{ r.chunks.forEach(gb);gb(r.sign);gb(r.base);gb(r.road);gb(r.mark);add(r.lines);r.props.forEach(add);add(r.npc) } } postMessage({id,r},tr) }catch(err){ postMessage({id:m.id,err:String(err&&err.stack||err)}) } };
+    const r=far?buildFar(tx,tz,get,minF):bersih(build(tx,tz,get,q),tx,tz); if(r&&!far)r.sekat=kumpul(r.chunks,denah(r.B)); const tr=[]; if(r){ const add=a=>{ if(a&&a.buffer&&a.buffer.byteLength)tr.push(a.buffer) }; const gb=g=>g&&Object.values(g).forEach(add); if(far){gb(r.far);gb(r.base);gb(r.road)}else{ r.chunks.forEach(gb);gb(r.sign);gb(r.base);gb(r.road);gb(r.mark);add(r.lines);r.props.forEach(add);add(r.npc);add(r.sekat) } } postMessage({id,r},tr) }catch(err){ postMessage({id:m.id,err:String(err&&err.stack||err)}) } };
