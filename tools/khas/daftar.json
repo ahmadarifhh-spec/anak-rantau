@@ -1,0 +1,513 @@
+[
+{
+"k": "Senen",
+"n": "Stasiun Pasar Senen",
+"lon": 106.84436,
+"lat": -6.17477,
+"b": "stasiun",
+"o": {
+"t": "PASAR SENEN",
+"c": 16051416
+},
+"ganti": 1
+},
+{
+"k": "Kemayoran",
+"n": "Arena Pekan Raya Kemayoran",
+"lon": 106.84611,
+"lat": -6.14622,
+"b": "pameran",
+"o": {
+"t": "PEKAN RAYA"
+},
+"R": 160
+},
+{
+"k": "Cempaka Putih",
+"n": "Pasar Cempaka Putih",
+"lon": 106.8625,
+"lat": -6.17226,
+"b": "pasar",
+"o": {
+"t": "PASAR CEMPAKA PUTIH",
+"c": 4164202
+}
+},
+{
+"k": "Menteng",
+"n": "Taman Suropati",
+"lon": 106.83264,
+"lat": -6.19929,
+"b": "taman",
+"o": {
+"t": "TAMAN SUROPATI"
+}
+},
+{
+"k": "Tanah Abang",
+"n": "Stasiun Tanah Abang",
+"lon": 106.81093,
+"lat": -6.1833,
+"b": "stasiun",
+"o": {
+"t": "TANAH ABANG",
+"c": 15001834
+},
+"ganti": 1
+},
+{
+"k": "Johar Baru",
+"n": "GOR Johar Baru",
+"lon": 106.85629,
+"lat": -6.18146,
+"b": "gor",
+"o": {
+"t": "GOR JOHAR BARU",
+"c": 3111600
+}
+},
+{
+"k": "Sawah Besar",
+"n": "Gerbang Pasar Baru",
+"lon": 106.83448,
+"lat": -6.1656,
+"b": "gapura",
+"o": {
+"t": "PASAR BARU"
+}
+},
+{
+"k": "Penjaringan",
+"n": "Pelabuhan Sunda Kelapa",
+"lon": 106.81044,
+"lat": -6.12184,
+"b": "pelabuhan",
+"o": {
+"t": "SUNDA KELAPA"
+},
+"air": 1,
+"R": 190
+},
+{
+"k": "Penjaringan",
+"n": "Pelabuhan Muara Angke",
+"lon": 106.77145,
+"lat": -6.10492,
+"b": "dermaga",
+"o": {
+"t": "MUARA ANGKE"
+},
+"air": 1,
+"R": 230
+},
+{
+"k": "Pademangan",
+"n": "Pantai Ancol",
+"lon": 106.84335,
+"lat": -6.12283,
+"b": "pantai",
+"o": {
+"t": "PANTAI ANCOL"
+},
+"R": 170
+},
+{
+"k": "Tanjung Priok",
+"n": "Stasiun Tanjung Priok",
+"lon": 106.88115,
+"lat": -6.11094,
+"b": "stasiun",
+"o": {
+"t": "TANJUNG PRIOK",
+"c": 15920866
+},
+"ganti": 1
+},
+{
+"k": "Koja",
+"n": "Masjid Raya Islamic Centre",
+"lon": 106.91761,
+"lat": -6.12197,
+"b": "masjid",
+"o": {
+"t": "ISLAMIC CENTRE",
+"m": 1,
+"d": 3836570
+},
+"ganti": 1
+},
+{
+"k": "Kelapa Gading",
+"n": "Stasiun LRT Boulevard Utara",
+"lon": 106.90602,
+"lat": -6.15941,
+"b": "lrt",
+"o": {
+"t": "BOULEVARD UTARA",
+"c": 14172975
+}
+},
+{
+"k": "Cilincing",
+"n": "Rumah Si Pitung",
+"lon": 106.95888,
+"lat": -6.09692,
+"b": "panggung",
+"o": {
+"t": "RUMAH SI PITUNG"
+},
+"ganti": 1
+},
+{
+"k": "Cengkareng",
+"n": "Stasiun Rawa Buaya",
+"lon": 106.72275,
+"lat": -6.16274,
+"b": "stasiun",
+"o": {
+"t": "RAWA BUAYA",
+"c": 15262416
+}
+},
+{
+"k": "Grogol Petamburan",
+"n": "Taman Cattleya",
+"lon": 106.79454,
+"lat": -6.18206,
+"b": "taman",
+"o": {
+"t": "TAMAN CATTLEYA",
+"c": 9058938
+}
+},
+{
+"k": "Taman Sari",
+"n": "Kelenteng Petak Sembilan",
+"lon": 106.81197,
+"lat": -6.14372,
+"b": "vihara",
+"o": {
+"t": "DHARMA BHAKTI"
+},
+"ganti": 1
+},
+{
+"k": "Tambora",
+"n": "Masjid Jami Angke",
+"lon": 106.79596,
+"lat": -6.14334,
+"b": "angke",
+"o": {
+"t": "MASJID JAMI ANGKE"
+},
+"ganti": 1
+},
+{
+"k": "Kebon Jeruk",
+"n": "Taman Pandawa",
+"lon": 106.76326,
+"lat": -6.18415,
+"b": "taman",
+"o": {
+"t": "TAMAN PANDAWA",
+"c": 12084266
+}
+},
+{
+"k": "Kalideres",
+"n": "Terminal Kalideres",
+"lon": 106.70577,
+"lat": -6.15425,
+"b": "terminal",
+"o": {
+"t": "TERMINAL KALIDERES",
+"c": 3115610
+},
+"ganti": 1
+},
+{
+"k": "Kalideres",
+"n": "Masjid Raya Hasyim Asy'ari",
+"lon": 106.71689,
+"lat": -6.15652,
+"b": "masjid",
+"o": {
+"t": "MASJID RAYA",
+"m": 4,
+"d": 4160074,
+"c": 15920346
+},
+"ganti": 1
+},
+{
+"k": "Palmerah",
+"n": "Museum Tekstil",
+"lon": 106.80961,
+"lat": -6.18797,
+"b": "museum",
+"o": {
+"t": "MUSEUM TEKSTIL"
+},
+"ganti": 1
+},
+{
+"k": "Kembangan",
+"n": "Hutan Kota Srengseng",
+"lon": 106.76439,
+"lat": -6.21068,
+"b": "taman",
+"o": {
+"t": "HUTAN KOTA",
+"c": 2775594
+},
+"R": 150
+},
+{
+"k": "Tebet",
+"n": "Tebet Eco Park",
+"lon": 106.85298,
+"lat": -6.23724,
+"b": "taman",
+"o": {
+"t": "TEBET",
+"jembatan": 1,
+"c": 14705194
+},
+"R": 130
+},
+{
+"k": "Setiabudi",
+"n": "Museum Satria Mandala",
+"lon": 106.81864,
+"lat": -6.23147,
+"b": "museum",
+"o": {
+"t": "SATRIA MANDALA",
+"jet": 1,
+"c": 15394520
+},
+"ganti": 1
+},
+{
+"k": "Mampang Prapatan",
+"n": "Pasar Mampang",
+"lon": 106.82517,
+"lat": -6.24091,
+"b": "pasar",
+"o": {
+"t": "PASAR MAMPANG",
+"c": 3108776
+},
+"ganti": 1
+},
+{
+"k": "Pasar Minggu",
+"n": "Kebun Binatang Ragunan",
+"lon": 106.8193,
+"lat": -6.3066,
+"b": "satwa",
+"o": {
+"t": "RAGUNAN"
+},
+"R": 160
+},
+{
+"k": "Kebayoran Lama",
+"n": "Stasiun Kebayoran",
+"lon": 106.78252,
+"lat": -6.23728,
+"b": "stasiun",
+"o": {
+"t": "KEBAYORAN",
+"c": 14870248
+},
+"ganti": 1
+},
+{
+"k": "Cilandak",
+"n": "Stasiun MRT Lebak Bulus",
+"lon": 106.7748,
+"lat": -6.2893,
+"b": "lrt",
+"o": {
+"t": "LEBAK BULUS",
+"c": 2056104
+},
+"R": 160
+},
+{
+"k": "Jagakarsa",
+"n": "Setu Babakan",
+"lon": 106.823,
+"lat": -6.3402,
+"b": "panggung",
+"o": {
+"t": "SETU BABAKAN",
+"c": 4160074
+},
+"R": 140
+},
+{
+"k": "Pesanggrahan",
+"n": "Taman Pesanggrahan",
+"lon": 106.75465,
+"lat": -6.23884,
+"b": "taman",
+"o": {
+"t": "PESANGGRAHAN",
+"c": 3107466
+},
+"R": 130
+},
+{
+"k": "Matraman",
+"n": "Pasar Pramuka",
+"lon": 106.85742,
+"lat": -6.19701,
+"b": "pasar",
+"o": {
+"t": "PASAR PRAMUKA",
+"c": 12084266
+}
+},
+{
+"k": "Pulo Gadung",
+"n": "Velodrome Rawamangun",
+"lon": 106.89008,
+"lat": -6.19097,
+"b": "velodrome",
+"o": {
+"t": "VELODROME"
+},
+"ganti": 1
+},
+{
+"k": "Jatinegara",
+"n": "Stasiun Jatinegara",
+"lon": 106.87029,
+"lat": -6.2149,
+"b": "stasiun",
+"o": {
+"t": "JATINEGARA",
+"c": 16183260
+},
+"ganti": 1
+},
+{
+"k": "Duren Sawit",
+"n": "Banjir Kanal Timur",
+"lon": 106.92149,
+"lat": -6.22776,
+"b": "kanal",
+"o": {
+"t": "BANJIR KANAL TIMUR"
+}
+},
+{
+"k": "Kramat Jati",
+"n": "Pasar Induk Kramat Jati",
+"lon": 106.8701,
+"lat": -6.29502,
+"b": "pasar",
+"o": {
+"t": "PASAR INDUK",
+"c": 3832378
+},
+"ganti": 1,
+"R": 130
+},
+{
+"k": "Makasar",
+"n": "Bandara Halim",
+"lon": 106.887,
+"lat": -6.2645,
+"b": "bandara",
+"o": {
+"t": "BANDARA HALIM"
+},
+"R": 260,
+"ganti": 1
+},
+{
+"k": "Pasar Rebo",
+"n": "RSUD Pasar Rebo",
+"lon": 106.86213,
+"lat": -6.30362,
+"b": "rs",
+"o": {
+"t": "RSUD PASAR REBO"
+},
+"ganti": 1
+},
+{
+"k": "Ciracas",
+"n": "Terminal Kampung Rambutan",
+"lon": 106.88334,
+"lat": -6.31078,
+"b": "terminal",
+"o": {
+"t": "KAMPUNG RAMBUTAN",
+"c": 14182954
+},
+"ganti": 1
+},
+{
+"k": "Cipayung",
+"n": "Taman Mini, Keong Emas",
+"lon": 106.89101,
+"lat": -6.30446,
+"b": "keong",
+"o": {
+"t": "TAMAN MINI"
+},
+"ganti": 1
+},
+{
+"k": "Cakung",
+"n": "Terminal Pulo Gebang",
+"lon": 106.95272,
+"lat": -6.21165,
+"b": "terminal",
+"o": {
+"t": "TERMINAL PULO GEBANG",
+"c": 3828392
+},
+"ganti": 1
+},
+{
+"k": "Kepulauan Seribu Utara",
+"n": "Dermaga Pulau Pramuka",
+"lon": 106.6143,
+"lat": -5.7455,
+"b": "dermaga",
+"o": {
+"t": "PULAU PRAMUKA"
+},
+"air": 1,
+"R": 330
+},
+{
+"k": "Kepulauan Seribu Selatan",
+"n": "Dermaga Pulau Tidung",
+"lon": 106.499,
+"lat": -5.7985,
+"b": "dermaga",
+"o": {
+"t": "PULAU TIDUNG"
+},
+"air": 1,
+"R": 330
+},
+{
+"k": "Kepulauan Seribu Selatan",
+"n": "Dermaga Pulau Untung Jawa",
+"lon": 106.7062,
+"lat": -5.9785,
+"b": "dermaga",
+"o": {
+"t": "UNTUNG JAWA"
+},
+"air": 1,
+"R": 330
+}
+]

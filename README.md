@@ -8,7 +8,7 @@ Main: https://ahmadarifhh-spec.github.io/anak-rantau/
 Buka lewat server web, misalnya `python3 -m http.server` dari folder repositori, lalu buka alamatnya.
 
 ## Kendali
-Laptop: WASD jalan, 1/2/3 pilih jalan/jalan cepat/lari, Shift lari sesaat, Spasi lompat/rem, F naik/turun, E aksi (beli, ngobrol, foto), J pukul, H klakson, R radio, C kamera, M peta, G garasi, I keadaan diri, T HP, B buku harian. HP: tuas kiri dan tombol di layar.
+Laptop: WASD jalan, 1/2/3 pilih jalan/jalan cepat/lari, Shift lari sesaat, Spasi lompat/rem, F naik/turun, E aksi (beli, ngobrol, foto), J pukul, H klakson, R radio, C ganti kamera (Sedang, Wide, POV), M peta, G garasi, I keadaan diri, T HP, B buku harian. HP: tuas kiri dan tombol di layar.
 
 ## Isi folder
 - `src/gen.js`, `worker.js`: membangun kota per petak 512 m dari data peta
@@ -16,6 +16,8 @@ Laptop: WASD jalan, 1/2/3 pilih jalan/jalan cepat/lari, Shift lari sesaat, Spasi
 - `src/lalu.js`: lalu lintas dan pejalan kaki; `src/hidup.js`: hujan, pedagang keliling, kereta, hewan, dan lainnya
 - `src/orang.js`: warga (sendi ditekuk di shader); `src/model.js`: kendaraan dan perabot
 - `src/bahan.js`, `src/pasca.js`: bahan permukaan dan tahap akhir gambar (bayangan celah, sinar, pantulan, warna)
+- `src/kokpit.js`: kamera POV dengan stang, tangan, meter yang hidup, dan spion yang memantulkan jalan di belakang; bentuknya dipahat `tools/kokpit/` ke `data/kokpit.json`
+- `src/wilayah.js`: 44 kecamatan, tempat khasnya, dan kapal ke Kepulauan Seribu; `src/khas.js`: bentuk bangunan khas; letaknya dihitung `tools/khas/letak.mjs`, petak pulau digabung `tools/khas/gabung.py`
 - `src/cahaya.js`: peta cahaya setempat (lampu jalan, toko, tenda, lampu kendaraan) dan peta keterbukaan langit (gang teduh)
 - `src/waktu.js`, `src/jam.js`: ritme kota 24 jam (kepadatan, siapa yang lewat, hari dalam sepekan) dan jam buka toko serta pedagang
 - `src/asmara.js`: tokoh, pertemuan, kencan, jadian, ngambek, cemburu, putus, lamaran, dan pernikahan
@@ -33,7 +35,7 @@ Laptop: WASD jalan, 1/2/3 pilih jalan/jalan cepat/lari, Shift lari sesaat, Spasi
 - `src/milik.js`: kepemilikan (kendaraan, properti, barang), kredit, sewa, pajak, servis, modifikasi, dan delapan tahap kekayaan; `src/pamer.js`: showroom motor, galeri mobil, kantor properti, pusat usaha, dan toko barang; `src/bisnis.js`: sebelas usaha dari warung sampai grup; `src/jalur.js`: enam jalur karier; `src/cobaan.js`: kejadian acak, akibatnya, tujuh hari pertama, dan jalan hidup lain; `src/awal.js`: pembukaan di Stasiun Pasar Senen
 - `src/kawan.js`, `harian.js`, `adu.js`, `gerak.js`, `online.js`: cerita Kabar Rumah, duel, studio gerak, dan sprint dua perangkat; `src/pulih.js`, `ringan.js`: pemulihan dan mode ringan
 - `tools/orang/lod.mjs`: membuat ulang model orang jarak menengah dan jauh dari model rinci (paket npm meshoptimizer, MIT)
-- `tools/build_map.py`: mengolah data peta mentah menjadi `data/`
+- `tools/build_map.py`: mengolah data peta mentah menjadi `data/` (tambahkan `pulau` di akhir perintah untuk Kepulauan Seribu)
 
 ## Sumber dan lisensi
 - Data peta: Overture Maps Foundation 2026-12-16; © OpenStreetMap contributors (ODbL); Google Open Buildings; Microsoft ML Buildings Data OpenStreetMap berlisensi ODbL.

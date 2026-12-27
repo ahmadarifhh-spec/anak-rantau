@@ -8,6 +8,8 @@ from shapely import STRtree
 from shapely.ops import substring
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+PULAU = len(sys.argv)>3 and sys.argv[3]=='pulau'   # bangun petak Kepulauan Seribu saja
+LAMPIR = '_pulau' if PULAU else ''
 LON0, LAT0 = 106.82300, -6.19500
 KX, KZ = math.cos(math.radians(LAT0))*111320, 110574
 TILE, PER = 512, 4            # petak 512 m, 4x4 petak per berkas
@@ -190,8 +192,10 @@ def main():
     d=pq.read_table(f'{SRC}/division_area.parquet').to_pylist()
     dv=[(r['subtype'],nm(r['names']),proj(shapely.from_wkb(r['geometry']))) for r in d if r['region']=='ID-JK' and r['class']=='land']
     kota=shapely.union_all([g for s,n,g in dv if s=='county' and n.startswith('Jakarta')])
-    main_=max(shapely.get_parts(kota),key=lambda p:p.area); shapely.prepare(main_)
-    area=main_.buffer(250).simplify(20); shapely.prepare(area)
+    if PULAU: kota=main_=shapely.union_all([g for s,n,g in dv if s=='locality' and n.startswith('Pulau ')])
+    else: main_=max(shapely.get_parts(kota),key=lambda p:p.area)
+    shapely.prepare(main_)
+    area=main_.buffer(400 if PULAU else 250).simplify(20); shapely.prepare(area)
     log('luas km2',main_.area/1e6,main_.bounds)
     E=build_roads(area); elevate(E)
     # lebar dari jarak bangunan nyata
@@ -199,7 +203,7 @@ def main():
     bg=shapely.make_valid(bg)
     cen=shapely.centroid(bg); cx,cz=shapely.get_x(cen),shapely.get_y(cen)
     ok=shapely.contains_xy(area,cx,cz)&(shapely.area(bg)>5)
-    lm=[((lo-LON0)*KX,-(la-LAT0)*KZ,t,r) for lo,la,t,r in LANDMARK.values()]
+    lm=[((lo-LON0)*KX,-(la-LAT0)*KZ,t,r) for lo,la,t,r in LANDMARK.values() if not PULAU]
     for x,z,t,r in lm: ok&=np.hypot(cx-x,cz-z)>r
     ii=np.flatnonzero(ok); bg=bg[ii]; cx,cz=cx[ii],cz[ii]
     bcls=[bcls[i] for i in ii];bsub=[bsub[i] for i in ii];bh=[bh[i] for i in ii];bf=[bf[i] for i in ii]
@@ -262,7 +266,9 @@ def main():
         kel=[(n,g) for s,n,g in dv if s=='locality'],kec=[(n,g) for s,n,g in dv if s=='county'])
     pk=np.floor(cx/PACK).astype(int),np.floor(cz/PACK).astype(int); S['pk']=pk
     x0,z0,x1,z1=area.bounds
-    jobs=[(i,j) for i in range(math.floor(x0/PACK),math.floor(x1/PACK)+1) for j in range(math.floor(z0/PACK),math.floor(z1/PACK)+1) if area.intersects(shapely.box(i*PACK,j*PACK,(i+1)*PACK,(j+1)*PACK))]
+    petak=main_.buffer(1500).simplify(40) if PULAU else area   # laut di sekeliling pulau ikut dibangun
+    x0,z0,x1,z1=petak.bounds
+    jobs=[(i,j) for i in range(math.floor(x0/PACK),math.floor(x1/PACK)+1) for j in range(math.floor(z0/PACK),math.floor(z1/PACK)+1) if petak.intersects(shapely.box(i*PACK,j*PACK,(i+1)*PACK,(j+1)*PACK))]
     log('petak besar',len(jobs))
     with mp.Pool(4) as pool: res=pool.map(pack_job,jobs,chunksize=1)
     log('berkas', sum(r[1] for r in res)/1e6,'MB', {k:sum(r[2][k] for r in res) for k in res[0][2]})
@@ -403,21 +409,23 @@ def pack_job(ij):
 def overview(E,A,mainp,area,res,dv):
     from PIL import Image, ImageDraw
     PX=8.0; x0,z0,x1,z1=area.bounds; W,Hh=int((x1-x0)/PX),int((z1-z0)/PX); SS=2
-    im=Image.new('RGB',(W*SS,Hh*SS),(16,30,42)); d=ImageDraw.Draw(im); q=SS/PX
+    im=Image.new('RGB',(W*SS,Hh*SS),(28,70,98) if PULAU else (16,30,42)); d=ImageDraw.Draw(im); q=SS/PX
     def pol(g,c):
         for p in shapely.get_parts(g):
             if p.geom_type=='Polygon': d.polygon([((x-x0)*q,(z-z0)*q) for x,z in p.exterior.coords],fill=c)
-    pol(mainp,(36,46,54))
+    if PULAU:
+        for p in shapely.get_parts(mainp): pol(p.buffer(70),(44,112,126))   # perairan dangkal
+    pol(mainp,(86,112,78) if PULAU else (36,46,54))
     for k,g in A:
         if k in(1,2,3,4,9) and g.area>1500: pol(g,(38,72,56))
     for k,g in A:
-        if k==10: pol(g,(28,70,98))
+        if k==10 and not PULAU: pol(g,(28,70,98))
     ST={6:((52,64,74),1),7:((52,64,74),1),5:((62,75,86),1),4:((104,118,128),2),3:((146,156,160),3),2:((214,206,170),4),11:((190,170,110),2),1:((236,205,110),4),0:((242,166,62),5),9:((120,96,140),2),10:((90,170,190),3)}
     for k in(6,7,5,9,4,3,11,2,1,0,10):
         c,w=ST[k]
         for e in E:
             if e['k']==k: d.line([((x-x0)*q,(z-z0)*q) for x,z in e['g'].coords],fill=c,width=w)
-    im=im.resize((W,Hh),Image.LANCZOS).quantize(96,method=Image.Quantize.FASTOCTREE,dither=0); im.save(f'{OUT}/peta.png',optimize=True)
+    im=im.resize((W,Hh),Image.LANCZOS).quantize(96,method=Image.Quantize.FASTOCTREE,dither=0); im.save(f'{OUT}/peta{LAMPIR}.png',optimize=True)
     # jaringan jalan utama untuk rute GPS
     nid={};nodes=[];ed=[]
     def N(p):
@@ -430,10 +438,10 @@ def overview(E,A,mainp,area,res,dv):
             for a,b in zip(ids,ids[1:]):
                 if a!=b: ed.append((a,b,e['k']|(128 if e['one'] else 0)))
     raw=struct.pack('<II',len(nodes),len(ed))+np.array(nodes,'<i4').tobytes()+np.array([(a,b) for a,b,_ in ed],'<u4').tobytes()+bytes([k for *_,k in ed])
-    open(f'{OUT}/rute.bin','wb').write(gzip.compress(raw,9,mtime=0))
+    open(f'{OUT}/rute{LAMPIR}.bin','wb').write(gzip.compress(raw,9,mtime=0))
     json.dump(dict(tile=TILE,per=PER,packs=[list(r[0]) for r in res],map=dict(x0=round(x0,1),z0=round(z0,1),px=PX,w=W,h=Hh),
       landmarks=[dict(n=n,x=round((lo-LON0)*KX,1),z=round(-(la-LAT0)*KZ,1),t=t,r=r) for n,(lo,la,t,r) in LANDMARK.items()],
       kec=[dict(n=n,x=round(g.representative_point().x),z=round(g.representative_point().y)) for s,n,g in dv if s=='localadmin'],
-      sumber='Overture Maps Foundation 2026-12-16; © OpenStreetMap contributors (ODbL); Google Open Buildings; Microsoft ML Buildings'),open(f'{OUT}/index.json','w'),ensure_ascii=False,separators=(',',':'))
+      sumber='Overture Maps Foundation 2026-12-16; © OpenStreetMap contributors (ODbL); Google Open Buildings; Microsoft ML Buildings'),open(f'{OUT}/index{LAMPIR}.json','w'),ensure_ascii=False,separators=(',',':'))
     log('peta',W,Hh,'simpul rute',len(nodes),len(ed))
 if __name__=='__main__': main()
